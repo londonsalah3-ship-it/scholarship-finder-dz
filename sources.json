@@ -1,0 +1,34 @@
+{
+  "sources": [
+    {
+      "name": "Erasmus Mundus",
+      "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+      "country_eligibility": "Check official programme requirements",
+      "status": "requires_verification"
+    },
+    {
+      "name": "DAAD",
+      "url": "https://www.daad.de/en/studying-in-germany/scholarships/",
+      "country_eligibility": "Check Algeria eligibility for each scholarship",
+      "status": "requires_verification"
+    },
+    {
+      "name": "Chevening",
+      "url": "https://www.chevening.org/scholarships/",
+      "country_eligibility": "Check Algeria eligibility and work experience requirements",
+      "status": "requires_verification"
+    },
+    {
+      "name": "Türkiye Scholarships",
+      "url": "https://www.turkiyeburslari.gov.tr/",
+      "country_eligibility": "Check official eligibility requirements",
+      "status": "requires_verification"
+    },
+    {
+      "name": "MEXT",
+      "url": "https://www.studyinjapan.go.jp/en/",
+      "country_eligibility": "Check Algerian embassy and official scholarship requirements",
+      "status": "requires_verification"
+    }
+  ]
+}
