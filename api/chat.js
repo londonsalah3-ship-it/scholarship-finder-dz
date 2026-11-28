@@ -1,5 +1,3 @@
-import { GoogleGenerativeAI } from "@google/generative-ai";
-
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });
@@ -17,16 +15,34 @@ export default async function handler(req, res) {
       return res.status(500).json({ error: "API key not configured" });
     }
 
-    const genAI = new GoogleGenerativeAI(apiKey);
-    const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+    const response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          contents: [
+            {
+              parts: [{ text: message }]
+            }
+          ]
+        })
+      }
+    );
 
-    const result = await model.generateContent(message);
-    const response = await result.response;
-    const text = response.text();
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error?.message || "Gemini API error");
+    }
+
+    const text = data.candidates?.[0]?.content?.parts?.[0]?.text || "عذراً، لم أتمكن من صياغة الإجابة.";
 
     return res.status(200).json({ reply: text });
-  } catch (error) {
-    console.error("Gemini API Error:", error);
+  } async (error) {
+    console.error("API Error:", error);
     return res.status(500).json({ reply: "تعذر الاتصال. حاول مرة أخرى." });
   }
 }
