@@ -1,3 +1,4 @@
+import { GoogleGenerativeAI } from "@google/generative-ai";
 
 export default async function handler(req, res) {
   if (req.method !== "POST") {
@@ -17,38 +18,16 @@ export default async function handler(req, res) {
       return res.status(500).json({ error: "API key not configured" });
     }
 
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{
-            parts: [{
-              text: `You are Scholarship Finder DZ assistant.
-Help users understand scholarships and prepare applications.
-Never invent deadlines or eligibility requirements.
-Reply in the user's language.
+    const genAI = new GoogleGenerativeAI(apiKey);
+    const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
 
-User message: ${message}`
-            }]
-          }]
-        })
-      }
-    );
+    const result = await model.generateContent(message);
+    const response = await result.response;
+    const text = response.text();
 
-    const data = await response.json();
-
-    if (!response.ok) {
-      return res.status(502).json({ error: "Gemini request failed" });
-    }
-
-    const reply =
-      data.candidates?.[0]?.content?.parts?.[0]?.text || "No response";
-
-    return res.status(200).json({ reply });
-
+    return res.status(200).json({ reply: text });
   } catch (error) {
-    return res.status(500).json({ error: "Server error" });
+    console.error("Gemini Error:", error);
+    return res.status(500).json({ error: error.message || "Gemini request failed" });
   }
 }
