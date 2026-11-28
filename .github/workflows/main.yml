@@ -12,5 +12,13 @@ jobs:
   weekly-review:
     runs-on: ubuntu-latest
     steps:
-      - name: Confirm workflow is running
-        run: echo "Weekly scholarship review workflow started."
+      - name: Download repository files
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Check official scholarship sources
+        run: python check_sources.py
