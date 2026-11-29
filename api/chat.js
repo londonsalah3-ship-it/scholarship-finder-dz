@@ -55,7 +55,7 @@ ${message.trim()}
           "x-goog-api-key": apiKey
         },
         body: JSON.stringify({
-          model: "gemini-3.8-flash",
+          model: "gemini-3.5-flash-lite",
           input: instructions,
           tools: [
             {
@@ -67,7 +67,7 @@ ${message.trim()}
       }
     );
 
-    const data = await response.json();
+    const data = await response.json().catch(() => ({}));
 
     if (!response.ok) {
       console.error("Gemini API Error:", data);
@@ -116,10 +116,10 @@ ${message.trim()}
     }
 
     if (sources.length > 0) {
-      reply += "\n\n### المصادر:\n";
+      reply += "\n\nالمصادر:\n";
 
       reply += sources
-        .map(source => `- [${source.title}](${source.url})`)
+        .map(source => `- ${source.title}: ${source.url}`)
         .join("\n");
     }
 
