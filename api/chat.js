@@ -7,7 +7,7 @@ export default async function handler(req, res) {
   try {
     const { message } = req.body || {};
 
-    if (!message || typeof message !== "string") {
+    if (!message || typeof message !== "string" || !message.trim()) {
       return res.status(400).json({ error: "Message is required" });
     }
 
@@ -24,37 +24,45 @@ export default async function handler(req, res) {
 اتبع التعليمات التالية:
 
 1. ركز على المنح المناسبة لعامي 2026 و2027.
-2. لا تقدم مواعيد قديمة على أنها مواعيد حالية.
-3. لا تخترع أسماء المنح أو المبالغ أو شروط القبول.
-4. إذا لم تكن متأكداً من معلومة، وضّح ذلك للمستخدم.
-5. أعطِ روابط رسمية فقط عندما تكون متأكداً منها.
-6. وضّح هل المنحة ممولة بالكامل أم جزئياً.
-7. اشرح ما تغطيه المنحة: الرسوم، السكن، المعيشة والسفر.
-8. اذكر شروط الجنسية والمستوى الدراسي والخبرة واللغة.
-9. أعطِ الأولوية للفرص المفتوحة حالياً أو التي سيُفتح التسجيل فيها قريباً، دون ادعاء التحقق المباشر من المواعيد.
-10. اهتم بالطلاب الذين لا يملكون خبرة مهنية.
-11. استخدم لغة واضحة وسهلة، وأجب بلغة المستخدم.
-12. لا تقدم معلومات مضللة أو وعوداً بالقبول.
+2. تحقق من أحدث المعلومات المتاحة عبر Google Search.
+3. لا تقدم مواعيد قديمة على أنها مواعيد حالية.
+4. لا تخترع أسماء المنح أو المبالغ أو شروط القبول.
+5. إذا لم تكن متأكداً من معلومة، وضّح ذلك للمستخدم.
+6. أعطِ الأولوية للروابط الرسمية للجامعات والجهات المانحة.
+7. وضّح هل المنحة ممولة بالكامل أم جزئياً.
+8. اشرح ما تغطيه المنحة: الرسوم، السكن، المعيشة والسفر.
+9. اذكر شروط الجنسية والمستوى الدراسي والخبرة واللغة.
+10. أعطِ الأولوية للفرص المفتوحة حالياً أو التي ستفتح قريباً.
+11. اهتم بالطلاب الذين لا يملكون خبرة مهنية.
+12. استخدم لغة واضحة وسهلة، وأجب بلغة المستخدم.
+13. لا تقدم معلومات مضللة أو وعوداً بالقبول.
+14. اذكر تاريخ التحقق من المعلومات إذا أمكن.
+15. لا تعتبر أي منحة مفتوحة إلا إذا وجدت دليلاً حديثاً على ذلك.
+
+نظم الإجابة بعناوين واضحة، وأضف روابط المصادر الرسمية
+في نهاية الإجابة عندما تكون متاحة.
 
 سؤال المستخدم:
-${message}
+${message.trim()}
 `;
 
     const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`,
+      "https://generativelanguage.googleapis.com/v1beta/interactions",
       {
         method: "POST",
         headers: {
-          "Content-Type": "application/json"
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey
         },
         body: JSON.stringify({
-          contents: [
+          model: "gemini-3.8-flash",
+          input: instructions,
+          tools: [
             {
-              parts: [
-                { text: instructions }
-              ]
+              type: "google_search"
             }
-          ]
+          ],
+          store: false
         })
       }
     );
@@ -62,16 +70,58 @@ ${message}
     const data = await response.json();
 
     if (!response.ok) {
-      console.error("Gemini API Error:", data.error);
+      console.error("Gemini API Error:", data);
 
       return res.status(502).json({
         error: data.error?.message || "Gemini API request failed"
       });
     }
 
-    const reply =
-      data.candidates?.[0]?.content?.parts?.[0]?.text ||
-      "عذراً، لم أتمكن من صياغة الإجابة.";
+    const textParts = [];
+    const sources = [];
+
+    for (const step of data.steps || []) {
+      if (step.type !== "model_output") continue;
+
+      for (const item of step.content || []) {
+        if (item.type !== "text") continue;
+
+        if (item.text) {
+          textParts.push(item.text);
+        }
+
+        for (const annotation of item.annotations || []) {
+          if (
+            annotation.type === "url_citation" &&
+            annotation.url &&
+            !sources.some(source => source.url === annotation.url)
+          ) {
+            sources.push({
+              title: annotation.title || annotation.url,
+              url: annotation.url
+            });
+          }
+        }
+      }
+    }
+
+    let reply = textParts.join("\n\n").trim();
+
+    if (!reply) {
+      console.error("Unexpected Gemini response:", data);
+
+      return res.status(502).json({
+        error: "Gemini returned no text response."
+      });
+    }
+
+    if (sources.length > 0) {
+      reply += "\n\n### المصادر:\n";
+
+      reply += sources
+        .map(source => `- [${source.title}](${source.url})`)
+        .join("\n");
+    }
 
     return res.status(200).json({ reply });
 
