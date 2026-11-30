@@ -36,7 +36,8 @@ footer{text-align:center;color:var(--muted);padding:20px}
 .profile-actions button.secondary{background:#475569}
 .match-result{background:#f1f5f9;padding:14px;border-radius:10px;margin:10px 0;border-right:4px solid #168bd2}
 .match-result h3{margin:0 0 8px}
-.profile-note{font-size:13px;color:#64748b;line-height:1.6}
+.profile-note{font-size:13px;color:#64748b;line-height:1.6} .eligibility-check{background:#fff7ed;border-right:4px solid #d97706;padding:9px 11px;border-radius:7px;font-size:13px;line-height:1.55;color:#7c2d12}
+
 </style>
 </head>
 <body>
@@ -216,6 +217,23 @@ function updateProfileLanguage(){
  Object.entries(options).forEach(([id,items])=>items.forEach(([value,label])=>{const o=document.querySelector('#'+id+' option[value="'+value+'"]');if(o)o.textContent=label;}));
  const buttons=document.querySelectorAll('#student-profile .profile-actions button');if(buttons[0])buttons[0].textContent=t.save;if(buttons[1])buttons[1].textContent=t.match;if(buttons[2])buttons[2].textContent=t.clear;
 }
+// Country eligibility is intentionally conservative: add a record only after checking the current official call.
+const nationalityEligibility = Object.create(null);
+const eligibilityLabels = {"ar":{"title":"أهلية الجزائريين","eligible":"مؤهل مبدئياً وفق المصدر الرسمي","ineligible":"غير مؤهل وفق المصدر الرسمي","unknown":"لم يتم التحقق — راجع الإعلان الرسمي"},"en":{"title":"Eligibility for Algerian citizens","eligible":"Provisionally eligible — official source checked","ineligible":"Not eligible — official source checked","unknown":"Not verified — check the official call"},"fr":{"title":"Éligibilité des citoyens algériens","eligible":"Éligible sous réserve — source officielle vérifiée","ineligible":"Non éligible — source officielle vérifiée","unknown":"Non vérifié — consulter l’appel officiel"},"es":{"title":"Elegibilidad para ciudadanos argelinos","eligible":"Elegible provisionalmente — fuente oficial verificada","ineligible":"No elegible — fuente oficial verificada","unknown":"No verificado — consultar convocatoria oficial"},"de":{"title":"Berechtigung für algerische Staatsangehörige","eligible":"Vorläufig berechtigt — offizielle Quelle geprüft","ineligible":"Nicht berechtigt — offizielle Quelle geprüft","unknown":"Nicht geprüft — offizielle Ausschreibung prüfen"},"it":{"title":"Idoneità per cittadini algerini","eligible":"Idoneo in via preliminare — fonte ufficiale verificata","ineligible":"Non idoneo — fonte ufficiale verificata","unknown":"Non verificato — consultare il bando ufficiale"},"pt":{"title":"Elegibilidade para cidadãos argelinos","eligible":"Elegível provisoriamente — fonte oficial verificada","ineligible":"Não elegível — fonte oficial verificada","unknown":"Não verificado — consulte o edital oficial"},"tr":{"title":"Cezayir vatandaşları için uygunluk","eligible":"Ön uygun — resmî kaynak doğrulandı","ineligible":"Uygun değil — resmî kaynak doğrulandı","unknown":"Doğrulanmadı — resmî duyuruyu kontrol edin"},"zh":{"title":"阿尔及利亚公民申请资格","eligible":"初步符合资格 — 已核对官方来源","ineligible":"不符合资格 — 已核对官方来源","unknown":"尚未核实 — 请查看官方公告"},"ja":{"title":"アルジェリア国民の応募資格","eligible":"暫定的に応募資格あり — 公式情報を確認","ineligible":"応募資格なし — 公式情報を確認","unknown":"未確認 — 公式募集要項を確認"},"ko":{"title":"알제리 국적자의 지원 자격","eligible":"잠정적으로 자격 있음 — 공식 출처 확인","ineligible":"자격 없음 — 공식 출처 확인","unknown":"미확인 — 공식 공고 확인"},"ru":{"title":"Право граждан Алжира на участие","eligible":"Предварительно подходит — проверен официальный источник","ineligible":"Не подходит — проверен официальный источник","unknown":"Не проверено — проверьте официальный конкурс"},"hi":{"title":"अल्जीरियाई नागरिकों की पात्रता","eligible":"प्रारंभिक रूप से पात्र — आधिकारिक स्रोत जाँचा गया","ineligible":"पात्र नहीं — आधिकारिक स्रोत जाँचा गया","unknown":"सत्यापित नहीं — आधिकारिक सूचना देखें"},"ur":{"title":"الجزائری شہریوں کی اہلیت","eligible":"ابتدائی طور پر اہل — سرکاری ذریعہ جانچا گیا","ineligible":"اہل نہیں — سرکاری ذریعہ جانچا گیا","unknown":"تصدیق نہیں ہوئی — سرکاری اعلان دیکھیں"},"fa":{"title":"واجد شرایط بودن شهروندان الجزایری","eligible":"واجد شرایط به‌صورت اولیه — منبع رسمی بررسی شده","ineligible":"واجد شرایط نیست — منبع رسمی بررسی شده","unknown":"تأیید نشده — فراخوان رسمی را بررسی کنید"},"id":{"title":"Kelayakan warga negara Aljazair","eligible":"Sementara memenuhi syarat — sumber resmi diperiksa","ineligible":"Tidak memenuhi syarat — sumber resmi diperiksa","unknown":"Belum diverifikasi — periksa pengumuman resmi"},"ms":{"title":"Kelayakan warga Algeria","eligible":"Layak secara awal — sumber rasmi disemak","ineligible":"Tidak layak — sumber rasmi disemak","unknown":"Belum disahkan — semak pengumuman rasmi"},"bn":{"title":"আলজেরীয় নাগরিকদের যোগ্যতা","eligible":"প্রাথমিকভাবে যোগ্য — সরকারি উৎস যাচাই করা হয়েছে","ineligible":"যোগ্য নন — সরকারি উৎস যাচাই করা হয়েছে","unknown":"যাচাই হয়নি — সরকারি বিজ্ঞপ্তি দেখুন"},"nl":{"title":"Geschiktheid voor Algerijnse burgers","eligible":"Voorlopig geschikt — officiële bron gecontroleerd","ineligible":"Niet geschikt — officiële bron gecontroleerd","unknown":"Niet gecontroleerd — bekijk de officiële oproep"},"sw":{"title":"Ustahiki kwa raia wa Algeria","eligible":"Anafaa kwa awali — chanzo rasmi kimekaguliwa","ineligible":"Hafai — chanzo rasmi kimekaguliwa","unknown":"Haijathibitishwa — angalia tangazo rasmi"}};
+function getAlgeriaEligibility(scholarshipName){
+  // Expected verified record shape: {status:"eligible"|"ineligible", source:"official URL", checkedAt:"YYYY-MM-DD"}.
+  return nationalityEligibility[scholarshipName] || {status:"unknown"};
+}
+function renderAlgeriaEligibility(scholarshipName){
+  const lang=document.getElementById("language").value;
+  const t=eligibilityLabels[lang]||eligibilityLabels.en;
+  const record=getAlgeriaEligibility(scholarshipName);
+  const statusText=record.status==="eligible"?t.eligible:record.status==="ineligible"?t.ineligible:t.unknown;
+  const source=record.source?` · <a href="${record.source}" target="_blank" rel="noopener noreferrer">${pt().official}</a>`:"";
+  const checked=record.checkedAt?` · ${record.checkedAt}`:"";
+  return `<p class="eligibility-check"><strong>${t.title}:</strong> ${statusText}${checked}${source}</p>`;
+}
+
 // Smart Student Profile: saved locally in this browser/device only.
 function pt(){return profileTranslations[document.getElementById("language").value]||profileTranslations.en;}
 function getStudentProfile(){
@@ -276,7 +294,7 @@ function matchScholarships(){
     output.innerHTML='<h3>'+pt().results+' ('+matches.length+')</h3>'+matches.map(x=>{
       const s=x.item;
       const safeName=document.createElement("span");safeName.textContent=s[0];
-      const regionLabel=({Europe:pt().europe,Asia:pt().asia,America:pt().america,Global:pt().global})[s[3]]||s[3]; const fundingLabel=({Full:pt().full,Partial:pt().partial,Unverified:pt().unverified})[s[5]]||s[5]; return '<article class="match-result"><h3>'+safeName.innerHTML+'</h3><p>'+pt().score+': '+x.score+'%</p><p>'+pt().level+': '+s[1]+' | '+pt().region+': '+regionLabel+' | '+pt().funding+': '+fundingLabel+'</p><p>'+s[6]+'</p><a href="'+s[4]+'" target="_blank" rel="noopener noreferrer">'+pt().official+' ↗</a></article>';
+      const regionLabel=({Europe:pt().europe,Asia:pt().asia,America:pt().america,Global:pt().global})[s[3]]||s[3]; const fundingLabel=({Full:pt().full,Partial:pt().partial,Unverified:pt().unverified})[s[5]]||s[5]; return '<article class="match-result"><h3>'+safeName.innerHTML+'</h3><p>'+pt().score+': '+x.score+'%</p><p>'+pt().level+': '+s[1]+' | '+pt().region+': '+regionLabel+' | '+pt().funding+': '+fundingLabel+'</p><p>'+s[6]+'</p>'+renderAlgeriaEligibility(s[0])+'<a href="'+s[4]+'" target="_blank" rel="noopener noreferrer">'+pt().official+' ↗</a></article>';
     }).join("");
   }
   document.getElementById("profileMessage").textContent=pt().eligibility;
