@@ -589,7 +589,7 @@ function show(){
   return `<article class="card"><h3>${s[0]}</h3>
   <span class="tag">${s[1]}</span><span class="tag">${t[28+regionIndex]}</span><span class="tag">${fundingLabel}</span>
   <div class="detail"><p><strong>${t[12]}:</strong> ${s[6]||t[17]}</p>
-  <p><strong>${t[13]}:</strong> ${t[17]}</p>
+  ${renderAlgeriaEligibility(s[0])}
   <p><strong>${t[14]}:</strong> ${t[16]}</p>
   <p><strong>${t[15]}:</strong> ${t[16]}</p>
   <a href="${s[4]}" target="_blank" rel="noopener noreferrer">${t[18]} ↗</a></div></article>`;
