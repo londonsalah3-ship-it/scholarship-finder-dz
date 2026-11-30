@@ -24,6 +24,19 @@ select,input{padding:12px;border:1px solid #cbd5e1;border-radius:8px;font-size:1
 a{color:#0877bd;font-weight:bold}
 .small{font-size:13px;color:var(--muted)}
 footer{text-align:center;color:var(--muted);padding:20px}
+
+/* Smart Student Profile */
+.profile-panel{background:#fff;padding:20px;border-radius:12px;margin:18px 0;box-shadow:0 2px 8px #0001}
+.profile-panel h2{color:#14549a;margin-top:0}
+.profile-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.profile-grid label{display:block;font-weight:bold;margin-bottom:5px}
+.profile-grid input,.profile-grid select{width:100%}
+.profile-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:15px}
+.profile-actions button{background:#14549a;color:white;border:0;padding:12px 18px;border-radius:8px;cursor:pointer}
+.profile-actions button.secondary{background:#475569}
+.match-result{background:#f1f5f9;padding:14px;border-radius:10px;margin:10px 0;border-right:4px solid #168bd2}
+.match-result h3{margin:0 0 8px}
+.profile-note{font-size:13px;color:#64748b;line-height:1.6}
 </style>
 </head>
 <body>
@@ -65,6 +78,29 @@ footer{text-align:center;color:var(--muted);padding:20px}
 </div>
 <p class="small">تنبيه: هذا دليل أولي. لا يعني إدراج المنحة أنها مفتوحة حاليًا أو أن كل الجنسيات مؤهلة. تحقق من شروط الدورة الحالية في الموقع الرسمي.</p>
 </div>
+
+<section class="profile-panel" id="student-profile">
+  <h2>🎓 الملف الشخصي الذكي للطالب</h2>
+  <p class="profile-note">احفظ معلوماتك على هذا الجهاز، ثم اعرض المنح التي تتوافق مع الدرجة والتخصص والمنطقة ونوع التمويل الذي تختاره.</p>
+  <div class="profile-grid">
+    <div><label for="pNationality">الجنسية</label><input id="pNationality" type="text" placeholder="مثال: جزائرية"></div>
+    <div><label for="pResidence">بلد الإقامة</label><input id="pResidence" type="text" placeholder="مثال: الجزائر"></div>
+    <div><label for="pDegree">المستوى الدراسي المطلوب</label><select id="pDegree"><option value="Master">ماستر</option><option value="PhD">دكتوراه</option></select></div>
+    <div><label for="pField">التخصص</label><select id="pField"><option value="Law">القانون وحقوق الإنسان</option><option value="Policy">السياسات العامة</option><option value="Relations">العلاقات الدولية</option><option value="Economics">الاقتصاد</option><option value="Science">العلوم والبحث</option><option value="Engineering">الهندسة والتكنولوجيا</option><option value="Health">الطب والصحة</option><option value="All">مختلف التخصصات</option></select></div>
+    <div><label for="pGrade">المعدل (اختياري)</label><input id="pGrade" type="text" placeholder="مثال: 14/20"></div>
+    <div><label for="pLanguages">اللغات</label><input id="pLanguages" type="text" placeholder="مثال: العربية، الفرنسية، الإنجليزية"></div>
+    <div><label for="pRegion">المنطقة المفضلة</label><select id="pRegion"><option value="all">كل المناطق</option><option value="Europe">أوروبا</option><option value="Asia">آسيا</option><option value="America">أمريكا</option><option value="Global">عالمي</option></select></div>
+    <div><label for="pFunding">نوع التمويل</label><select id="pFunding"><option value="all">كل أنواع التمويل</option><option value="Full">تمويل كامل</option><option value="Partial">تمويل جزئي</option><option value="Unverified">غير مؤكد / يحتاج تحقق</option></select></div>
+  </div>
+  <div class="profile-actions">
+    <button type="button" onclick="saveProfile()">💾 حفظ الملف الشخصي</button>
+    <button type="button" onclick="matchScholarships()">🔎 ابحث عن المنح المناسبة</button>
+    <button type="button" class="secondary" onclick="clearProfile()">مسح المعلومات</button>
+  </div>
+  <p id="profileMessage" class="profile-note" aria-live="polite"></p>
+  <div id="matchResults" aria-live="polite"></div>
+</section>
+
 <div id="count" aria-live="polite"></div><div id="results"></div>
 <footer>Scholarship Finder · Global opportunities</footer>
 </main>
@@ -159,6 +195,73 @@ const scholarships = [
 ["Holland Scholarship / NL Scholarship","Master","Law Policy Relations Economics Science Engineering All","Europe","https://www.studyinnl.org/finances/nl-scholarship","Partial","Usually a one-time contribution toward study costs, not full tuition and living-cost funding."]
 ];
 
+
+
+// Smart Student Profile: saved locally in this browser/device only.
+function getStudentProfile(){
+  return {
+    nationality:document.getElementById("pNationality").value.trim(),
+    residence:document.getElementById("pResidence").value.trim(),
+    degree:document.getElementById("pDegree").value,
+    field:document.getElementById("pField").value,
+    grade:document.getElementById("pGrade").value.trim(),
+    languages:document.getElementById("pLanguages").value.trim(),
+    region:document.getElementById("pRegion").value,
+    funding:document.getElementById("pFunding").value
+  };
+}
+function saveProfile(){
+  const profile=getStudentProfile();
+  try{
+    localStorage.setItem("scholarshipFinderStudentProfile",JSON.stringify(profile));
+    document.getElementById("profileMessage").textContent="تم حفظ ملفك الشخصي على هذا الجهاز والمتصفح.";
+  }catch(error){
+    document.getElementById("profileMessage").textContent="تعذر الحفظ. تحقق من إعدادات المتصفح.";
+  }
+}
+function loadProfile(){
+  try{
+    const saved=JSON.parse(localStorage.getItem("scholarshipFinderStudentProfile")||"null");
+    if(!saved)return;
+    const ids={nationality:"pNationality",residence:"pResidence",degree:"pDegree",field:"pField",grade:"pGrade",languages:"pLanguages",region:"pRegion",funding:"pFunding"};
+    Object.keys(ids).forEach(key=>{if(saved[key]!==undefined)document.getElementById(ids[key]).value=saved[key];});
+    document.getElementById("profileMessage").textContent="تم تحميل ملفك الشخصي المحفوظ.";
+  }catch(error){
+    document.getElementById("profileMessage").textContent="لم نتمكن من قراءة الملف المحفوظ.";
+  }
+}
+function clearProfile(){
+  localStorage.removeItem("scholarshipFinderStudentProfile");
+  ["pNationality","pResidence","pGrade","pLanguages"].forEach(id=>document.getElementById(id).value="");
+  document.getElementById("pDegree").value="Master";
+  document.getElementById("pField").value="Law";
+  document.getElementById("pRegion").value="all";
+  document.getElementById("pFunding").value="all";
+  document.getElementById("matchResults").innerHTML="";
+  document.getElementById("profileMessage").textContent="تم مسح الملف المحفوظ من هذا المتصفح.";
+}
+function matchScholarships(){
+  const p=getStudentProfile();
+  const matches=scholarships.map(s=>{
+    let score=30; // selected degree matches
+    if(p.field==="All"||s[2].split(" ").includes(p.field))score+=30;else return null;
+    if(p.region==="all"||s[3]===p.region)score+=20;else return null;
+    if(p.funding==="all"||s[5]===p.funding)score+=20;else return null;
+    return {item:s,score};
+  }).filter(Boolean).filter(x=>x.item[1]===p.degree).sort((a,b)=>b.score-a.score);
+  const output=document.getElementById("matchResults");
+  if(!matches.length){
+    output.innerHTML='<div class="match-result">لم نعثر على منح تطابق اختياراتك في قاعدة البيانات الحالية. جرّب تغيير المنطقة أو نوع التمويل أو التخصص.</div>';
+  }else{
+    output.innerHTML='<h3>المنح المتوافقة مع اختياراتك ('+matches.length+')</h3>'+matches.map(x=>{
+      const s=x.item;
+      const safeName=document.createElement("span");safeName.textContent=s[0];
+      return '<article class="match-result"><h3>'+safeName.innerHTML+'</h3><p>درجة التوافق مع اختياراتك: '+x.score+'%</p><p>المستوى: '+s[1]+' | المنطقة: '+s[3]+' | التمويل: '+s[5]+'</p><p>'+s[6]+'</p><a href="'+s[4]+'" target="_blank" rel="noopener noreferrer">الموقع الرسمي للمنحة ↗</a></article>';
+    }).join("");
+  }
+  document.getElementById("profileMessage").textContent="هذه درجة توافق مع اختياراتك فقط، وليست احتمال قبول أو تأكيد أهلية."+(p.nationality?" الجنسية محفوظة، لكن شروط الجنسية غير مفصلة في قاعدة البيانات؛ تحقق من الموقع الرسمي.":" شروط الجنسية يجب التحقق منها في الموقع الرسمي.");
+}
+
 function changeLanguage(){
  const lang=document.getElementById("language").value, t=ui[lang];
  document.documentElement.lang=lang;
@@ -202,6 +305,7 @@ function show(){
  }).join(""):`<div class="panel">${t[11]}</div>`;
 }
 
+loadProfile();
 changeLanguage();
 </script>
 
