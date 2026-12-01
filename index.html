@@ -52,30 +52,11 @@ footer{text-align:center;color:var(--muted);padding:20px}
 <header><h1>🌍 Scholarship Finder DZ</h1>  <p id="subtitle">اكتشف المنح الدراسية حول العالم</p></header>
 <main>
 <div class="panel">
-<label id="languageLabel" for="language">اختر اللغة:</label>
+<l
+<option value="ko">한국어</option>abel id="languageLabel" for="language">اختر اللغة:</label>
 <select id="language" onchange="changeLanguage()">
 <option value="ar">العربية</option>
-<option value="en">English</option>
-<option value="fr">Français</option>
-<option value="es">Español</option>
-<option value="de">Deutsch</option>
-<option value="it">Italiano</option>
-<option value="pt">Português</option>
-<option value="tr">Türkçe</option>
-<option value="zh">中文</option>
-<option value="ja">日本語</option>
-<option value="ko">한국어</option>
-<option value="ru">Русский</option>
-<option value="hi">हिन्दी</option>
-<option value="ur">اردو</option>
-<option value="fa">فارسی</option>
-<option value="id">Bahasa Indonesia</option>
-<option value="ms">Bahasa Melayu</option>
-<option value="bn">বাংলা</option>
-<option value="nl">Nederlands</option>
-<option value="sw">Kiswahili</option>
-</select>
-</div>
+<option
 <div class="panel">
 <div class="filters">
 <input id="search" placeholder="ابحث عن منحة أو تخصص..." oninput="show()">
@@ -659,7 +640,9 @@ function saveDeadline(index,value){
 }
 function changeLanguage(){
  const lang=document.getElementById("language").value, t=ui[lang];
- updateProfileLanguage();
+const url = new URL(window.location.href);
+url.searchParams.set("lang", lang);
+history.replaceState({}, "", url); updateProfileLanguage();
  document.documentElement.lang=lang;
  document.documentElement.dir=["ar","ur","fa"].includes(lang)?"rtl":"ltr";
  document.getElementById("subtitle").textContent=t[0];
@@ -677,6 +660,16 @@ function changeLanguage(){
  document.querySelector(".small").textContent=t[19];
  show();
 }
+  window.addEventListener("DOMContentLoaded", function () {
+ const params = new URLSearchParams(window.location.search);
+ const lang = params.get("lang");
+ const select = document.getElementById("language");
+
+ if (lang && select && [...select.options].some(option => option.value === lang)) {
+   select.value = lang;
+   changeLanguage();
+ }
+});
 function show(){
  const q=document.getElementById("search").value.trim().toLowerCase();
  const d=document.getElementById("degree").value, f=document.getElementById("field").value;
