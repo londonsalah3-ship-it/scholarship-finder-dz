@@ -616,6 +616,47 @@ function renderSavedScholarships(){
   }).join("");
 }
 
+// User-entered scholarship deadlines (saved locally on this device).
+const deadlineText={
+ ar:{label:'📅 حدّد آخر أجل من الإعلان الرسمي',remaining:'باقي',today:'آخر أجل اليوم',passed:'انتهى الموعد منذ',days:'يوم',saved:'تم حفظ الموعد على هذا الجهاز',none:'لم يتم تحديد آخر أجل بعد'},
+ en:{label:'📅 Set deadline from the official call',remaining:'Remaining',today:'Deadline is today',passed:'Deadline passed',days:'days',saved:'Deadline saved on this device',none:'No deadline set yet'},
+ fr:{label:'📅 Définir la date limite selon l’appel officiel',remaining:'Restant',today:'Date limite : aujourd’hui',passed:'Date limite dépassée depuis',days:'jours',saved:'Date enregistrée sur cet appareil',none:'Aucune date limite définie'},
+ es:{label:'📅 Establecer fecha límite según la convocatoria oficial',remaining:'Quedan',today:'La fecha límite es hoy',passed:'La fecha límite pasó hace',days:'días',saved:'Fecha guardada en este dispositivo',none:'Aún no hay fecha límite'},
+ de:{label:'📅 Frist laut offizieller Ausschreibung festlegen',remaining:'Verbleibend',today:'Frist ist heute',passed:'Frist abgelaufen vor',days:'Tagen',saved:'Frist auf diesem Gerät gespeichert',none:'Noch keine Frist festgelegt'},
+ it:{label:'📅 Imposta la scadenza dal bando ufficiale',remaining:'Mancano',today:'La scadenza è oggi',passed:'Scadenza superata da',days:'giorni',saved:'Scadenza salvata su questo dispositivo',none:'Nessuna scadenza impostata'},
+ pt:{label:'📅 Definir prazo conforme o edital oficial',remaining:'Restam',today:'O prazo termina hoje',passed:'Prazo encerrado há',days:'dias',saved:'Prazo salvo neste dispositivo',none:'Nenhum prazo definido'},
+ tr:{label:'📅 Resmî çağrıya göre son tarihi belirle',remaining:'Kalan',today:'Son tarih bugün',passed:'Son tarih geçti:',days:'gün',saved:'Tarih bu cihazda kaydedildi',none:'Henüz son tarih belirlenmedi'},
+ zh:{label:'📅 根据官方公告设置截止日期',remaining:'剩余',today:'截止日期是今天',passed:'截止日期已过',days:'天',saved:'日期已保存在此设备',none:'尚未设置截止日期'},
+ ja:{label:'📅 公式募集要項に基づき締切日を設定',remaining:'残り',today:'締切日は今日です',passed:'締切日から経過',days:'日',saved:'この端末に保存しました',none:'締切日は未設定です'},
+ ko:{label:'📅 공식 공고에 따라 마감일 설정',remaining:'남은 기간',today:'마감일은 오늘입니다',passed:'마감일이 지난 지',days:'일',saved:'이 기기에 저장했습니다',none:'마감일이 아직 설정되지 않았습니다'},
+ ru:{label:'📅 Укажите срок по официальному объявлению',remaining:'Осталось',today:'Срок истекает сегодня',passed:'Срок истёк',days:'дн.',saved:'Срок сохранён на этом устройстве',none:'Срок пока не указан'},
+ hi:{label:'📅 आधिकारिक सूचना के अनुसार अंतिम तिथि चुनें',remaining:'शेष',today:'अंतिम तिथि आज है',passed:'अंतिम तिथि बीत गई',days:'दिन',saved:'इस डिवाइस पर तारीख सहेजी गई',none:'अभी अंतिम तिथि तय नहीं है'},
+ ur:{label:'📅 سرکاری اعلان کے مطابق آخری تاریخ مقرر کریں',remaining:'باقی',today:'آخری تاریخ آج ہے',passed:'آخری تاریخ گزر گئی',days:'دن',saved:'تاریخ اس آلے میں محفوظ ہوگئی',none:'ابھی آخری تاریخ مقرر نہیں'},
+ fa:{label:'📅 تعیین مهلت بر اساس فراخوان رسمی',remaining:'باقی‌مانده',today:'مهلت امروز است',passed:'مهلت گذشته است',days:'روز',saved:'تاریخ در این دستگاه ذخیره شد',none:'هنوز مهلتی تعیین نشده است'},
+ id:{label:'📅 Tetapkan tenggat dari pengumuman resmi',remaining:'Tersisa',today:'Tenggat hari ini',passed:'Tenggat telah lewat',days:'hari',saved:'Tanggal tersimpan di perangkat ini',none:'Belum ada tenggat'},
+ ms:{label:'📅 Tetapkan tarikh akhir daripada pengumuman rasmi',remaining:'Berbaki',today:'Tarikh akhir hari ini',passed:'Tarikh akhir telah berlalu',days:'hari',saved:'Tarikh disimpan pada peranti ini',none:'Tarikh akhir belum ditetapkan'},
+ bn:{label:'📅 অফিসিয়াল বিজ্ঞপ্তি অনুযায়ী শেষ তারিখ দিন',remaining:'বাকি',today:'শেষ তারিখ আজ',passed:'শেষ তারিখ পেরিয়েছে',days:'দিন',saved:'এই ডিভাইসে তারিখ সংরক্ষিত',none:'এখনও শেষ তারিখ নির্ধারণ করা হয়নি'},
+ nl:{label:'📅 Stel deadline in volgens de officiële oproep',remaining:'Resterend',today:'Deadline is vandaag',passed:'Deadline verstreken',days:'dagen',saved:'Deadline op dit apparaat opgeslagen',none:'Nog geen deadline ingesteld'},
+ sw:{label:'📅 Weka tarehe ya mwisho kutoka tangazo rasmi',remaining:'Zimebaki',today:'Mwisho ni leo',passed:'Tarehe ya mwisho imepita',days:'siku',saved:'Tarehe imehifadhiwa kwenye kifaa hiki',none:'Hakuna tarehe ya mwisho iliyowekwa'}
+};
+function getDeadlines(){try{const x=JSON.parse(localStorage.getItem('scholarshipFinderDeadlines')||'{}');return x&&typeof x==='object'&&!Array.isArray(x)?x:{};}catch(e){return {};}}
+function deadlineStatus(index){
+ const lang=document.getElementById('language').value, t=deadlineText[lang]||deadlineText.en;
+ const value=getDeadlines()[scholarships[index]?.[4]]; if(!value)return t.none;
+ const parts=value.split('-').map(Number); if(parts.length!==3||parts.some(n=>!Number.isFinite(n)))return t.none;
+ const target=new Date(parts[0],parts[1]-1,parts[2]); const now=new Date(); now.setHours(0,0,0,0);
+ const diff=Math.round((target-now)/86400000);
+ if(diff<0)return `${t.passed} ${Math.abs(diff)} ${t.days}`;
+ if(diff===0)return t.today;
+ return `${t.remaining} ${diff} ${t.days}`;
+}
+function saveDeadline(index,value){
+ const s=scholarships[index];if(!s)return;const deadlines=getDeadlines();
+ if(value)deadlines[s[4]]=value;else delete deadlines[s[4]];
+ try{localStorage.setItem('scholarshipFinderDeadlines',JSON.stringify(deadlines));}
+ catch(e){alert('تعذر حفظ الموعد في هذا المتصفح.');return;}
+ const status=document.getElementById('deadline-status-'+index);if(status)status.textContent=deadlineStatus(index);
+}
 function changeLanguage(){
  const lang=document.getElementById("language").value, t=ui[lang];
  updateProfileLanguage();
@@ -661,6 +702,7 @@ function show(){
   <p><strong>${t[13]}:</strong> ${t[17]}</p>
   <p><strong>${t[14]}:</strong> ${t[16]}</p>
   <p><strong>${t[15]}:</strong> ${t[16]}</p>
+  <div class="deadline-control"><label for="deadline-${scholarshipIndex}">${(deadlineText[lang]||deadlineText.en).label}</label><input id="deadline-${scholarshipIndex}" type="date" value="${getDeadlines()[s[4]]||''}" onchange="saveDeadline(${scholarshipIndex},this.value)"><p id="deadline-status-${scholarshipIndex}" aria-live="polite">${deadlineStatus(scholarshipIndex)}</p></div>
   <a href="${s[4]}" target="_blank" rel="noopener noreferrer">${t[18]} ↗</a></div></article>`;
  }).join(""):`<div class="panel">${t[11]}</div>`;
  renderSavedScholarships();
@@ -808,3 +850,6 @@ async function sendAIMessage() {
 </script>
 </body>
 </html>
+<style>
+.deadline-control{margin:12px 0;padding:12px;border:1px solid #d7e2ef;border-radius:10px;background:#f7fafc}.deadline-control label{display:block;font-weight:600;margin-bottom:7px}.deadline-control input{max-width:100%;padding:8px;border:1px solid #9aaec4;border-radius:7px}.deadline-control p{margin:7px 0 0;font-weight:600;color:#14549a}
+</style>
