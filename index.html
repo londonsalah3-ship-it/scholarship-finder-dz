@@ -38,6 +38,14 @@ footer{text-align:center;color:var(--muted);padding:20px}
 .match-result h3{margin:0 0 8px}
 .profile-note{font-size:13px;color:#64748b;line-height:1.6} .eligibility-check{background:#fff7ed;border-right:4px solid #d97706;padding:9px 11px;border-radius:7px;font-size:13px;line-height:1.55;color:#7c2d12}
 
+
+/* Saved scholarships */
+.saved-panel{background:#fff;padding:18px;border-radius:12px;margin:16px 0;box-shadow:0 2px 8px #0001}
+.saved-panel h2{margin:0 0 12px;color:#14549a}
+.favorite-button{display:inline-block;margin:0 0 10px;padding:8px 12px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;color:#14549a;font-weight:bold;cursor:pointer}
+.favorite-button.is-saved{background:#fff1f2;border-color:#fda4af;color:#be123c}
+.saved-empty{color:#64748b;font-size:14px}
+
 </style>
 </head>
 <body>
@@ -350,6 +358,10 @@ footer{text-align:center;color:var(--muted);padding:20px}
   <div id="matchResults" aria-live="polite"></div>
 </section>
 
+<section class="saved-panel" id="saved-scholarships" aria-live="polite">
+  <h2 id="saved-title">⭐ المنح المفضلة</h2>
+  <div id="saved-results"><p class="saved-empty">لم تحفظ أي منحة بعد.</p></div>
+</section>
 <div id="count" aria-live="polite"></div><div id="results"></div>
 <footer>Scholarship Finder · Global opportunities</footer>
 </main>
@@ -357,1095 +369,91 @@ footer{text-align:center;color:var(--muted);padding:20px}
 const ui={"ar":["اكتشف المنح الدراسية حول العالم","اختر اللغة:","ابحث عن منحة أو تخصص...","كل الدرجات","كل التخصصات","كل المناطق","كل أنواع التمويل","تمويل كامل","تمويل جزئي","غير مؤكد / يحتاج تحقق","فرص دراسية","لا توجد نتائج مطابقة","تغطية التمويل","الأهلية","آخر أجل","حالة التحقق","لم يتم التحقق من تفاصيل الدورة الحالية. راجع الموقع الرسمي.","يختلف حسب الجامعة أو البرنامج أو بلد المتقدم؛ تحقق من الدعوة الرسمية.","الموقع الرسمي","تنبيه: هذا دليل أولي. لا يعني إدراج المنحة أنها مفتوحة حاليًا أو أن كل الجنسيات مؤهلة. تحقق من شروط الدورة الحالية في الموقع الرسمي.","القانون وحقوق الإنسان","السياسات العامة","العلاقات الدولية","الاقتصاد","العلوم والبحث","الهندسة والتكنولوجيا","الطب والصحة","مختلف التخصصات","أوروبا","آسيا","أمريكا","عالمي"],"en":["Discover scholarships around the world","Choose language:","Search scholarships or subjects...","All degrees","All fields","All regions","All funding types","Full funding","Partial funding","Unverified / check details","Scholarship opportunities","No matching results","Funding coverage","Eligibility","Deadline","Verification status","Current-cycle details have not been verified. Check the official website.","Varies by university, programme, or applicant nationality; check the official call.","Official website","Notice: This is a starter directory. Listing does not mean an award is currently open or that every nationality is eligible. Check the current official call.","Law & human rights","Public policy","International relations","Economics","Science & research","Engineering & technology","Medicine & health","All fields","Europe","Asia","America","Global"],"fr":["Découvrez des bourses dans le monde entier","Choisir la langue :","Rechercher une bourse ou un domaine...","Tous les diplômes","Tous les domaines","Toutes les régions","Tous les financements","Financement complet","Financement partiel","Non vérifié / à vérifier","Possibilités de bourses","Aucun résultat correspondant","Couverture du financement","Admissibilité","Date limite","État de vérification","Les détails de la session actuelle n'ont pas été vérifiés. Consultez le site officiel.","Varie selon l'université, le programme ou la nationalité du candidat ; consultez l'appel officiel.","Site officiel","Avis : ce répertoire est préliminaire. La présence d'une bourse ne signifie pas qu'elle est actuellement ouverte ni que toutes les nationalités sont admissibles. Vérifiez l'appel officiel.","Droit et droits humains","Politiques publiques","Relations internationales","Économie","Sciences et recherche","Ingénierie et technologie","Médecine et santé","Tous domaines","Europe","Asie","Amérique","Mondial"],"es":["Descubre becas en todo el mundo","Elegir idioma:","Buscar becas o materias...","Todos los títulos","Todas las áreas","Todas las regiones","Todos los tipos de financiación","Financiación completa","Financiación parcial","No verificado / comprobar","Oportunidades de becas","No hay resultados coincidentes","Cobertura de la financiación","Elegibilidad","Fecha límite","Estado de verificación","Los detalles de la convocatoria actual no se han verificado. Consulta el sitio oficial.","Varía según la universidad, el programa o la nacionalidad del solicitante; consulta la convocatoria oficial.","Sitio oficial","Aviso: este es un directorio inicial. La inclusión no significa que la beca esté abierta actualmente ni que todas las nacionalidades sean elegibles. Consulta la convocatoria oficial.","Derecho y derechos humanos","Políticas públicas","Relaciones internacionales","Economía","Ciencia e investigación","Ingeniería y tecnología","Medicina y salud","Todas las áreas","Europa","Asia","América","Global"],"de":["Entdecke Stipendien weltweit","Sprache wählen:","Stipendium oder Fach suchen...","Alle Abschlüsse","Alle Fachgebiete","Alle Regionen","Alle Förderarten","Vollförderung","Teilförderung","Nicht verifiziert / prüfen","Stipendienmöglichkeiten","Keine passenden Ergebnisse","Umfang der Förderung","Teilnahmeberechtigung","Frist","Prüfstatus","Details des aktuellen Förderzyklus wurden nicht überprüft. Bitte die offizielle Website prüfen.","Variiert je nach Universität, Programm oder Staatsangehörigkeit; bitte die offizielle Ausschreibung prüfen.","Offizielle Website","Hinweis: Dies ist ein vorläufiges Verzeichnis. Ein Eintrag bedeutet nicht, dass das Stipendium derzeit offen ist oder alle Nationalitäten zugelassen sind. Bitte die aktuelle Ausschreibung prüfen.","Recht und Menschenrechte","Öffentliche Politik","Internationale Beziehungen","Wirtschaft","Wissenschaft und Forschung","Ingenieurwesen und Technologie","Medizin und Gesundheit","Alle Fachgebiete","Europa","Asien","Amerika","Global"],"it":["Scopri borse di studio in tutto il mondo","Scegli la lingua:","Cerca borse o materie...","Tutti i titoli","Tutti i settori","Tutte le regioni","Tutti i finanziamenti","Finanziamento completo","Finanziamento parziale","Non verificato / controllare","Opportunità di borse di studio","Nessun risultato corrispondente","Copertura del finanziamento","Requisiti di ammissione","Scadenza","Stato della verifica","I dettagli del bando attuale non sono stati verificati. Consulta il sito ufficiale.","Varia in base all'università, al programma o alla nazionalità del candidato; consulta il bando ufficiale.","Sito ufficiale","Avviso: questo è un elenco preliminare. La presenza non significa che la borsa sia attualmente aperta o accessibile a tutte le nazionalità. Verifica il bando attuale.","Diritto e diritti umani","Politiche pubbliche","Relazioni internazionali","Economia","Scienze e ricerca","Ingegneria e tecnologia","Medicina e salute","Tutti i settori","Europa","Asia","America","Globale"],"pt":["Descubra bolsas de estudo no mundo todo","Escolha o idioma:","Pesquisar bolsas ou áreas...","Todos os graus","Todas as áreas","Todas as regiões","Todos os tipos de financiamento","Financiamento integral","Financiamento parcial","Não verificado / verificar","Oportunidades de bolsas","Nenhum resultado correspondente","Cobertura do financiamento","Elegibilidade","Prazo final","Estado da verificação","Os detalhes do ciclo atual não foram verificados. Consulte o site oficial.","Varia conforme a universidade, o programa ou a nacionalidade do candidato; consulte o edital oficial.","Site oficial","Aviso: este é um diretório inicial. A inclusão não significa que a bolsa esteja aberta agora ou que todas as nacionalidades sejam elegíveis. Verifique o edital atual.","Direito e direitos humanos","Políticas públicas","Relações internacionais","Economia","Ciência e pesquisa","Engenharia e tecnologia","Medicina e saúde","Todas as áreas","Europa","Ásia","América","Global"],"tr":["Dünyanın her yerindeki bursları keşfedin","Dil seçin:","Burs veya alan ara...","Tüm dereceler","Tüm alanlar","Tüm bölgeler","Tüm finansman türleri","Tam finansman","Kısmi finansman","Doğrulanmadı / kontrol edin","Burs fırsatları","Eşleşen sonuç bulunamadı","Finansman kapsamı","Uygunluk","Son başvuru tarihi","Doğrulama durumu","Güncel döneme ait ayrıntılar doğrulanmadı. Resmî web sitesini kontrol edin.","Üniversiteye, programa veya başvuru sahibinin uyruğuna göre değişir; resmî çağrıyı kontrol edin.","Resmî web sitesi","Uyarı: Bu başlangıç niteliğinde bir listedir. Listede yer almak bursun şu anda açık olduğu veya tüm uyrukların uygun olduğu anlamına gelmez. Güncel resmî çağrıyı kontrol edin.","Hukuk ve insan hakları","Kamu politikası","Uluslararası ilişkiler","Ekonomi","Bilim ve araştırma","Mühendislik ve teknoloji","Tıp ve sağlık","Tüm alanlar","Avrupa","Asya","Amerika","Küresel"],"zh":["探索世界各地的奖学金","选择语言：","搜索奖学金或专业...","所有学位","所有领域","所有地区","所有资助类型","全额资助","部分资助","未核实 / 请确认","奖学金机会","没有匹配结果","资助范围","申请资格","截止日期","核实状态","当前申请周期的详情尚未核实。请查看官方网站。","因大学、项目或申请人国籍而异；请查看官方公告。","官方网站","提示：这是一个初步目录。列出某奖学金不代表目前开放，也不代表所有国籍均符合资格。请查看当前官方公告。","法律与人权","公共政策","国际关系","经济学","科学与研究","工程与技术","医学与健康","所有领域","欧洲","亚洲","美洲","全球"],"ja":["世界中の奨学金を探しましょう","言語を選択：","奨学金や分野を検索...","すべての学位","すべての分野","すべての地域","すべての資金タイプ","全額支援","一部支援","未確認・要確認","奨学金の機会","一致する結果はありません","資金援助の内容","応募資格","締切","確認状況","現在の募集回の詳細は未確認です。公式サイトを確認してください。","大学、プログラム、応募者の国籍によって異なります。公式募集要項を確認してください。","公式サイト","注意：これは初期版の一覧です。掲載は現在募集中であることや、すべての国籍が対象であることを意味しません。最新の公式募集要項を確認してください。","法律・人権","公共政策","国際関係","経済学","科学・研究","工学・技術","医学・健康","すべての分野","ヨーロッパ","アジア","アメリカ","全世界"],"ko":["전 세계 장학금을 찾아보세요","언어 선택:","장학금 또는 분야 검색...","모든 학위","모든 분야","모든 지역","모든 지원 유형","전액 지원","부분 지원","미확인 / 확인 필요","장학금 기회","일치하는 결과가 없습니다","지원 범위","지원 자격","마감일","확인 상태","현재 모집 회차의 세부 사항은 확인되지 않았습니다. 공식 웹사이트를 확인하세요.","대학, 프로그램 또는 지원자의 국적에 따라 다릅니다. 공식 공고를 확인하세요.","공식 웹사이트","안내: 이 목록은 초기 디렉터리입니다. 목록에 있다고 해서 현재 모집 중이거나 모든 국적이 지원 가능한 것은 아닙니다. 최신 공식 공고를 확인하세요.","법률 및 인권","공공 정책","국제 관계","경제학","과학 및 연구","공학 및 기술","의학 및 보건","모든 분야","유럽","아시아","아메리카","전 세계"],"ru":["Найдите стипендии по всему миру","Выберите язык:","Поиск стипендий или специальностей...","Все степени","Все области","Все регионы","Все виды финансирования","Полное финансирование","Частичное финансирование","Не проверено / уточните","Стипендиальные возможности","Совпадений не найдено","Объём финансирования","Право на участие","Крайний срок","Статус проверки","Подробности текущего набора не проверены. Проверьте официальный сайт.","Зависит от университета, программы или гражданства заявителя; проверьте официальный конкурс.","Официальный сайт","Внимание: это предварительный каталог. Наличие стипендии в списке не означает, что приём открыт или что подходят все национальности. Проверьте текущий официальный конкурс.","Право и права человека","Государственная политика","Международные отношения","Экономика","Наука и исследования","Инженерия и технологии","Медицина и здоровье","Все области","Европа","Азия","Америка","Весь мир"],"hi":["दुनिया भर में छात्रवृत्तियां खोजें","भाषा चुनें:","छात्रवृत्ति या विषय खोजें...","सभी डिग्रियां","सभी विषय","सभी क्षेत्र","सभी वित्तपोषण प्रकार","पूर्ण वित्तपोषण","आंशिक वित्तपोषण","असत्यापित / जांचें","छात्रवृत्ति के अवसर","कोई मेल खाता परिणाम नहीं","वित्तपोषण कवरेज","पात्रता","अंतिम तिथि","सत्यापन स्थिति","वर्तमान आवेदन चक्र का विवरण सत्यापित नहीं है। आधिकारिक वेबसाइट देखें।","यह विश्वविद्यालय, कार्यक्रम या आवेदक की राष्ट्रीयता पर निर्भर करता है; आधिकारिक सूचना देखें।","आधिकारिक वेबसाइट","सूचना: यह प्रारंभिक निर्देशिका है। सूची में होना यह नहीं दर्शाता कि छात्रवृत्ति अभी खुली है या सभी राष्ट्रीयताएं पात्र हैं। वर्तमान आधिकारिक सूचना देखें।","कानून और मानवाधिकार","सार्वजनिक नीति","अंतरराष्ट्रीय संबंध","अर्थशास्त्र","विज्ञान और अनुसंधान","इंजीनियरिंग और प्रौद्योगिकी","चिकित्सा और स्वास्थ्य","सभी विषय","यूरोप","एशिया","अमेरिका","वैश्विक"],"ur":["دنیا بھر میں وظائف تلاش کریں","زبان منتخب کریں:","وظائف یا مضامین تلاش کریں...","تمام ڈگریاں","تمام شعبے","تمام خطے","تمام مالی معاونت","مکمل مالی معاونت","جزوی مالی معاونت","غیر مصدقہ / تصدیق کریں","تعلیمی وظائف کے مواقع","کوئی مماثل نتیجہ نہیں","مالی معاونت کی تفصیل","اہلیت","آخری تاریخ","تصدیق کی حالت","موجودہ داخلہ دور کی تفصیلات کی تصدیق نہیں ہوئی۔ سرکاری ویب سائٹ دیکھیں۔","یہ یونیورسٹی، پروگرام یا درخواست دہندہ کی قومیت کے مطابق مختلف ہے؛ سرکاری اعلان دیکھیں۔","سرکاری ویب سائٹ","نوٹ: یہ ابتدائی فہرست ہے۔ کسی وظیفے کا درج ہونا اس بات کا مطلب نہیں کہ درخواستیں ابھی کھلی ہیں یا تمام قومیتیں اہل ہیں۔ موجودہ سرکاری اعلان دیکھیں۔","قانون اور انسانی حقوق","عوامی پالیسی","بین الاقوامی تعلقات","معاشیات","سائنس اور تحقیق","انجینئرنگ اور ٹیکنالوجی","طب اور صحت","تمام شعبے","یورپ","ایشیا","امریکہ","عالمی"],"fa":["بورسیه‌های تحصیلی سراسر جهان را پیدا کنید","انتخاب زبان:","جستجوی بورسیه یا رشته...","همه مقاطع","همه رشته‌ها","همه مناطق","همه انواع حمایت مالی","تأمین مالی کامل","تأمین مالی جزئی","تأییدنشده / نیازمند بررسی","فرصت‌های بورسیه","نتیجه‌ای مطابق یافت نشد","پوشش مالی","شرایط واجد شرایط بودن","مهلت نهایی","وضعیت بررسی","جزئیات دوره فعلی تأیید نشده است. وب‌سایت رسمی را بررسی کنید.","بسته به دانشگاه، برنامه یا ملیت متقاضی متفاوت است؛ فراخوان رسمی را بررسی کنید.","وب‌سایت رسمی","توجه: این یک فهرست اولیه است. درج بورسیه به معنی باز بودن آن یا واجد شرایط بودن همه ملیت‌ها نیست. فراخوان رسمی فعلی را بررسی کنید.","حقوق و حقوق بشر","سیاست‌گذاری عمومی","روابط بین‌الملل","اقتصاد","علوم و پژوهش","مهندسی و فناوری","پزشکی و سلامت","همه رشته‌ها","اروپا","آسیا","آمریکا","جهانی"],"id":["Temukan beasiswa di seluruh dunia","Pilih bahasa:","Cari beasiswa atau bidang...","Semua jenjang","Semua bidang","Semua wilayah","Semua jenis pendanaan","Pendanaan penuh","Pendanaan sebagian","Belum diverifikasi / periksa","Peluang beasiswa","Tidak ada hasil yang cocok","Cakupan pendanaan","Kelayakan","Tenggat waktu","Status verifikasi","Rincian periode pendaftaran saat ini belum diverifikasi. Periksa situs resmi.","Bervariasi menurut universitas, program, atau kewarganegaraan pelamar; periksa pengumuman resmi.","Situs resmi","Catatan: Ini adalah direktori awal. Pencantuman tidak berarti beasiswa sedang dibuka atau semua kewarganegaraan memenuhi syarat. Periksa pengumuman resmi terbaru.","Hukum dan hak asasi manusia","Kebijakan publik","Hubungan internasional","Ekonomi","Sains dan penelitian","Teknik dan teknologi","Kedokteran dan kesehatan","Semua bidang","Eropa","Asia","Amerika","Global"],"ms":["Cari biasiswa di seluruh dunia","Pilih bahasa:","Cari biasiswa atau bidang...","Semua peringkat","Semua bidang","Semua wilayah","Semua jenis pembiayaan","Pembiayaan penuh","Pembiayaan separa","Belum disahkan / semak","Peluang biasiswa","Tiada hasil sepadan","Liputan pembiayaan","Kelayakan","Tarikh tutup","Status pengesahan","Butiran pengambilan semasa belum disahkan. Semak laman web rasmi.","Berbeza mengikut universiti, program atau kewarganegaraan pemohon; semak pengumuman rasmi.","Laman web rasmi","Nota: Ini direktori permulaan. Penyertaan tidak bermakna biasiswa sedang dibuka atau semua kewarganegaraan layak. Semak pengumuman rasmi terkini.","Undang-undang dan hak asasi manusia","Dasar awam","Hubungan antarabangsa","Ekonomi","Sains dan penyelidikan","Kejuruteraan dan teknologi","Perubatan dan kesihatan","Semua bidang","Eropah","Asia","Amerika","Global"],"bn":["বিশ্বজুড়ে বৃত্তি খুঁজুন","ভাষা নির্বাচন করুন:","বৃত্তি বা বিষয় খুঁজুন...","সকল ডিগ্রি","সকল বিষয়","সকল অঞ্চল","সকল অর্থায়নের ধরন","সম্পূর্ণ অর্থায়ন","আংশিক অর্থায়ন","যাচাই করা হয়নি / দেখুন","বৃত্তির সুযোগ","মিল থাকা কোনো ফলাফল নেই","অর্থায়নের আওতা","যোগ্যতা","শেষ তারিখ","যাচাইয়ের অবস্থা","বর্তমান আবেদনের বিস্তারিত যাচাই করা হয়নি। অফিসিয়াল ওয়েবসাইট দেখুন।","বিশ্ববিদ্যালয়, প্রোগ্রাম বা আবেদনকারীর জাতীয়তা অনুযায়ী ভিন্ন হয়; অফিসিয়াল বিজ্ঞপ্তি দেখুন।","অফিসিয়াল ওয়েবসাইট","নোট: এটি একটি প্রাথমিক তালিকা। তালিকাভুক্ত থাকা মানে বৃত্তিটি এখন খোলা বা সব জাতীয়তার জন্য যোগ্য নয়। বর্তমান অফিসিয়াল বিজ্ঞপ্তি দেখুন।","আইন ও মানবাধিকার","জননীতি","আন্তর্জাতিক সম্পর্ক","অর্থনীতি","বিজ্ঞান ও গবেষণা","প্রকৌশল ও প্রযুক্তি","চিকিৎসা ও স্বাস্থ্য","সকল বিষয়","ইউরোপ","এশিয়া","আমেরিকা","বিশ্বব্যাপী"],"nl":["Ontdek beurzen over de hele wereld","Kies taal:","Zoek beurzen of vakgebieden...","Alle graden","Alle vakgebieden","Alle regio's","Alle financieringstypen","Volledige financiering","Gedeeltelijke financiering","Niet geverifieerd / controleer","Beursmogelijkheden","Geen overeenkomende resultaten","Dekking van de financiering","Toelatingseisen","Deadline","Verificatiestatus","Details van de huidige aanvraagronde zijn niet geverifieerd. Controleer de officiële website.","Verschilt per universiteit, programma of nationaliteit van de aanvrager; controleer de officiële oproep.","Officiële website","Let op: dit is een voorlopige gids. Vermelding betekent niet dat de beurs momenteel open is of dat alle nationaliteiten in aanmerking komen. Controleer de actuele officiële oproep.","Recht en mensenrechten","Openbaar beleid","Internationale betrekkingen","Economie","Wetenschap en onderzoek","Techniek en technologie","Geneeskunde en gezondheid","Alle vakgebieden","Europa","Azië","Amerika","Wereldwijd"],"sw":["Gundua ufadhili wa masomo duniani kote","Chagua lugha:","Tafuta ufadhili au masomo...","Viwango vyote","Nyanja zote","Mikoa yote","Aina zote za ufadhili","Ufadhili kamili","Ufadhili wa sehemu","Haijathibitishwa / kagua","Fursa za ufadhili","Hakuna matokeo yanayolingana","Kiasi cha ufadhili","Masharti ya kustahiki","Tarehe ya mwisho","Hali ya uthibitishaji","Maelezo ya awamu ya sasa hayajathibitishwa. Angalia tovuti rasmi.","Hutofautiana kulingana na chuo kikuu, programu au uraia wa mwombaji; angalia tangazo rasmi.","Tovuti rasmi","Tahadhari: Hii ni orodha ya awali. Kuwepo kwenye orodha hakumaanishi ufadhili uko wazi sasa au mataifa yote yanastahiki. Angalia tangazo rasmi la sasa.","Sheria na haki za binadamu","Sera za umma","Mahusiano ya kimataifa","Uchumi","Sayansi na utafiti","Uhandisi na teknolojia","Dawa na afya","Nyanja zote","Ulaya","Asia","Amerika","Duniani kote"]};
 
 const scholarships = [
-  [
-    "Erasmus Mundus Joint Masters",
-    "Master",
-    "Law Policy Relations Economics Science All",
-    "Europe",
-    "https://erasmus-plus.ec.europa.eu/",
-    "Full",
-    "Scholarship award may cover participation costs and provide support for travel, installation and living costs; exact terms depend on the selected consortium."
-  ],
-  [
-    "Chevening Scholarships",
-    "Master",
-    "Law Policy Relations Economics All",
-    "Europe",
-    "https://www.chevening.org/",
-    "Full",
-    "Typically covers approved tuition, a living stipend and specified travel costs, subject to the award terms."
-  ],
-  [
-    "DAAD Scholarships",
-    "Master",
-    "Law Policy Relations Economics Science Engineering Health All",
-    "Europe",
-    "https://www.daad.de/en/",
-    "Unverified",
-    "Funding differs substantially by DAAD scheme and course."
-  ],
-  [
-    "MEXT Scholarship",
-    "Master",
-    "Law Policy Relations Economics Science Engineering Health All",
-    "Asia",
-    "https://www.studyinjapan.go.jp/en/",
-    "Unverified",
-    "The MEXT award package is defined by the specific scholarship category and annual guidelines."
-  ],
-  [
-    "Global Korea Scholarship (GKS)",
-    "Master",
-    "Law Policy Relations Economics Science Engineering Health All",
-    "Asia",
-    "https://www.studyinkorea.go.kr/",
-    "Unverified",
-    "Check the current GKS guidelines for tuition, stipend, airfare and language-training provisions."
-  ],
-  [
-    "Türkiye Scholarships",
-    "Master",
-    "Law Policy Relations Economics Science Engineering Health All",
-    "Asia",
-    "https://www.turkiyeburslari.gov.tr/",
-    "Unverified",
-    "Check the current call for tuition, accommodation, stipend, health insurance and travel provisions."
-  ],
-  [
-    "Stipendium Hungaricum",
-    "Master",
-    "Law Policy Relations Economics Science Engineering Health All",
-    "Europe",
-    "https://stipendiumhungaricum.hu/",
-    "Partial",
-    "Tuition waiver and other allowances may be provided; the stipend and accommodation contribution may not cover all living costs."
-  ],
-  [
-    "Swiss Government Excellence Scholarships",
-    "PhD",
-    "Science Engineering Economics All",
-    "Europe",
-    "https://www.sbfi.admin.ch/",
-    "Unverified",
-    "Award type and eligible disciplines depend on the country-specific call."
-  ],
-  [
-    "Oxford Clarendon Fund",
-    "Master",
-    "Law Policy Relations Economics Science Engineering Health All",
-    "Europe",
-    "https://www.ox.ac.uk/clarendon",
-    "Full",
-    "Clarendon awards cover course fees and provide a living-cost grant for eligible award holders."
-  ],
-  [
-    "Gates Cambridge Scholarship",
-    "PhD",
-    "Law Policy Relations Economics Science Engineering Health All",
-    "Europe",
-    "https://www.gatescambridge.org/",
-    "Full",
-    "Full-cost scholarship for eligible scholars, subject to programme rules and additional discretionary funding."
-  ],
-  [
-    "Australia Awards Scholarships",
-    "Master",
-    "Law Policy Relations Economics All",
-    "Global",
-    "https://www.dfat.gov.au/people-to-people/australia-awards",
-    "Unverified",
-    "Eligibility and benefits depend on participating country and the current country profile."
-  ],
-  [
-    "Australia Research Training Program",
-    "PhD",
-    "Science Engineering Economics All",
-    "Global",
-    "https://www.education.gov.au/research-block-grants",
-    "Unverified",
-    "University-administered awards may include tuition offset, stipend and/or allowances; packages vary."
-  ],
-  [
-    "Manaaki New Zealand Scholarships",
-    "Master",
-    "Law Policy Relations Economics Science All",
-    "Global",
-    "https://www.nzscholarships.govt.nz/",
-    "Unverified",
-    "Eligible countries, levels and benefits are set in the current country-specific scholarship information."
-  ],
-  [
-    "Asian Development Bank Japan Scholarship",
-    "Master",
-    "Policy Economics Engineering All",
-    "Asia",
-    "https://www.adb.org/work-with-us/careers/japan-scholarship-program",
-    "Unverified",
-    "Eligibility is restricted to eligible ADB developing member-country nationals and participating institutions; check current rules."
-  ],
-  [
-    "Islamic Development Bank Scholarship",
-    "Master",
-    "Science Engineering Health Economics All",
-    "Global",
-    "https://www.isdb.org/scholarships",
-    "Unverified",
-    "IsDB offers different schemes with distinct eligible countries, fields and funding conditions."
-  ],
-  [
-    "IsDB Merit Scholarship for High Technology",
-    "PhD",
-    "Science Engineering All",
-    "Global",
-    "https://www.isdb.org/scholarships",
-    "Unverified",
-    "Check the current programme notice for eligible countries, research areas and benefits."
-  ],
-  [
-    "Chinese Government Scholarship",
-    "Master",
-    "Law Policy Relations Economics Science Engineering Health All",
-    "Asia",
-    "https://www.campuschina.org/",
-    "Unverified",
-    "Coverage depends on scholarship type, host institution and application route."
-  ],
-  [
-    "TaiwanICDF Scholarship",
-    "Master",
-    "Policy Economics Science Engineering Health All",
-    "Asia",
-    "https://www.icdf.org.tw/",
-    "Unverified",
-    "Eligible countries and programmes are limited by the annual list; check the official call."
-  ],
-  [
-    "Singapore International Graduate Award",
-    "PhD",
-    "Science Engineering All",
-    "Asia",
-    "https://www.a-star.edu.sg/Scholarships/for-graduate-studies/singapore-international-graduate-award-singa",
-    "Unverified",
-    "Check current award terms, eligible research areas and participating institutions."
-  ],
-  [
-    "Hong Kong PhD Fellowship Scheme",
-    "PhD",
-    "Law Policy Relations Economics Science Engineering All",
-    "Asia",
-    "https://cerg1.ugc.edu.hk/hkpfs/",
-    "Unverified",
-    "Provides a fellowship stipend and conference/research travel allowance; verify current amounts and duration."
-  ],
-  [
-    "Brunei Darussalam Government Scholarship",
-    "Master",
-    "Law Policy Relations Economics Science Engineering Health All",
-    "Asia",
-    "https://www.mfa.gov.bn/",
-    "Unverified",
-    "Current eligible countries, institutions and benefits must be checked in the annual announcement."
-  ],
-  [
-    "KAUST Fellowship",
-    "PhD",
-    "Science Engineering All",
-    "Asia",
-    "https://admissions.kaust.edu.sa/fees-funding",
-    "Unverified",
-    "KAUST fellowship funding for admitted graduate students; confirm eligible degree programmes, package details and current admission conditions on the official page."
-  ],
-  [
-    "MBZUAI Graduate Scholarship",
-    "Master",
-    "Science Engineering All",
-    "Asia",
-    "https://mbzuai.ac.ae/",
-    "Unverified",
-    "Scholarship eligibility and package depend on programme, admission and current university policy."
-  ],
-  [
-    "Khalifa University Graduate Scholarship",
-    "PhD",
-    "Science Engineering Health All",
-    "Asia",
-    "https://www.ku.ac.ae/",
-    "Unverified",
-    "Graduate scholarship tiers and benefits vary by degree, applicant and university policy."
-  ],
-  [
-    "Fulbright Foreign Student Program",
-    "Master",
-    "Law Policy Relations Economics Science All",
-    "America",
-    "https://foreign.fulbrightonline.org/",
-    "Unverified",
-    "Country-specific commissions set eligibility, fields, benefits and application dates."
-  ],
-  [
-    "Knight-Hennessy Scholars",
-    "Master",
-    "Law Policy Relations Economics Science Engineering Health All",
-    "America",
-    "https://knight-hennessy.stanford.edu/",
-    "Full",
-    "Scholarship support can include tuition and living/academic expenses for eligible Stanford graduate students, subject to award rules."
-  ],
-  [
-    "AAUW International Fellowships",
-    "Master",
-    "Law Policy Relations Economics Science Engineering All",
-    "America",
-    "https://www.aauw.org/resources/programs/fellowships-grants/current-opportunities/international/",
-    "Partial",
-    "A fellowship stipend is awarded; it should not automatically be treated as full tuition and living-cost coverage."
-  ],
-  [
-    "P.E.O. International Peace Scholarship",
-    "Master",
-    "Law Policy Relations Economics Science All",
-    "America",
-    "https://www.peointernational.org/",
-    "Partial",
-    "Provides limited financial assistance; it is not intended to cover all academic or personal expenses."
-  ],
-  [
-    "Mastercard Foundation Scholars Program",
-    "Master",
-    "Law Policy Relations Economics Science Engineering Health All",
-    "Global",
-    "https://mastercardfdn.org/",
-    "Unverified",
-    "Partner universities administer awards; eligibility and coverage vary by partner and programme."
-  ],
-  [
-    "Commonwealth Master's Scholarships",
-    "Master",
-    "Law Policy Relations Economics Science All",
-    "Europe",
-    "https://cscuk.fcdo.gov.uk/scholarships/",
-    "Unverified",
-    "Eligibility is limited to eligible Commonwealth countries; check current scheme and country list."
-  ],
-  [
-    "Commonwealth PhD Scholarships",
-    "PhD",
-    "Law Policy Relations Economics Science All",
-    "Europe",
-    "https://cscuk.fcdo.gov.uk/scholarships/",
-    "Unverified",
-    "Eligibility is limited to eligible Commonwealth countries; check current scheme and country list."
-  ],
-  [
-    "Rhodes Scholarship",
-    "Master",
-    "Law Policy Relations Economics Science All",
-    "Europe",
-    "https://www.rhodeshouse.ox.ac.uk/",
-    "Unverified",
-    "Country/constituency routes, age and academic requirements vary; check the relevant Rhodes constituency."
-  ],
-  [
-    "Weidenfeld-Hoffmann Scholarships",
-    "Master",
-    "Law Policy Relations Economics All",
-    "Europe",
-    "https://www.ox.ac.uk/admissions/graduate/fees-and-funding/oxford-funding",
-    "Unverified",
-    "Eligible courses and countries, and the scholarship package, are defined by the current Oxford scheme rules."
-  ],
-  [
-    "Eiffel Excellence Scholarship",
-    "Master",
-    "Law Policy Relations Economics Science Engineering All",
-    "Europe",
-    "https://www.campusfrance.org/en/eiffel-scholarship-program-of-excellence",
-    "Unverified",
-    "Candidates are nominated by French institutions; benefits and eligible fields follow the current call."
-  ],
-  [
-    "Swedish Institute Scholarships",
-    "Master",
-    "Law Policy Relations Economics All",
-    "Europe",
-    "https://si.se/en/apply/scholarships/",
-    "Unverified",
-    "Eligible countries, work/leadership criteria and coverage are set by the annual call."
-  ],
-  [
-    "Italian Government MAECI Scholarships",
-    "Master",
-    "Law Policy Relations Economics Science All",
-    "Europe",
-    "https://studyinitaly.esteri.it/",
-    "Unverified",
-    "Country eligibility, duration and grant conditions depend on the annual call."
-  ],
-  [
-    "Invest Your Talent in Italy",
-    "Master",
-    "Economics Engineering Policy All",
-    "Europe",
-    "https://investyourtalentapplication.esteri.it/",
-    "Unverified",
-    "Eligible countries, courses and benefits depend on the current programme call."
-  ],
-  [
-    "Romanian Government Scholarship",
-    "Master",
-    "Law Policy Relations Economics Science All",
-    "Europe",
-    "https://scholarships.studyinromania.gov.ro/",
-    "Unverified",
-    "Eligibility, language and field restrictions are set by the annual call."
-  ],
-  [
-    "VLIR-UOS ICP Connect Scholarships",
-    "Master",
-    "Policy Economics Science Health All",
-    "Europe",
-    "https://www.vliruos.be/",
-    "Unverified",
-    "Eligible countries and programmes are restricted; verify the current ICP Connect list."
-  ],
-  [
-    "ARES Scholarships",
-    "Master",
-    "Law Policy Relations Economics Health All",
-    "Europe",
-    "https://www.ares-ac.be/en/",
-    "Unverified",
-    "Eligible countries, courses and scholarship conditions depend on the annual call."
-  ],
-  [
-    "ETH Excellence Scholarship",
-    "Master",
-    "Science Engineering Economics All",
-    "Europe",
-    "https://ethz.ch/en/studies/financial/scholarships/excellence-scholarship-programme.html",
-    "Partial",
-    "The excellence award provides a grant and tuition-fee waiver under the current scheme; confirm whether it covers all living costs."
-  ],
-  [
-    "EPFL Excellence Fellowships",
-    "Master",
-    "Science Engineering All",
-    "Europe",
-    "https://www.epfl.ch/education/studies/en/financing-study/grants/",
-    "Partial",
-    "Fellowship support is limited and may not cover all living and study costs."
-  ],
-  [
-    "Heinrich Böll Foundation Scholarships",
-    "Master",
-    "Law Policy Relations Economics Science All",
-    "Europe",
-    "https://www.boell.de/en/scholarships",
-    "Unverified",
-    "Eligibility, residence requirements and stipend rules depend on the applicant category and current call."
-  ],
-  [
-    "Friedrich Ebert Foundation Scholarship",
-    "Master",
-    "Law Policy Relations Economics All",
-    "Europe",
-    "https://www.fes.de/studienfoerderung",
-    "Unverified",
-    "Nationality, residence, academic and social-engagement requirements should be checked in the current rules."
-  ],
-  [
-    "Konrad Adenauer Stiftung Scholarships",
-    "Master",
-    "Law Policy Relations Economics All",
-    "Europe",
-    "https://www.kas.de/en/web/begabtenfoerderung-und-kultur",
-    "Unverified",
-    "Programme requirements and country/residence conditions vary by scholarship route."
-  ],
-  [
-    "Rosa Luxemburg Foundation Scholarships",
-    "Master",
-    "Law Policy Relations Economics Science All",
-    "Europe",
-    "https://www.rosalux.de/en/foundation/studienwerk",
-    "Unverified",
-    "Eligibility and funding conditions depend on the applicant category and current call."
-  ],
-  [
-    "DAAD Helmut Schmidt Programme",
-    "Master",
-    "Law Policy Relations Economics All",
-    "Europe",
-    "https://www.daad.de/en/studying-in-germany/scholarships/",
-    "Unverified",
-    "Programme-specific eligibility, eligible courses and benefits must be checked in the current call."
-  ],
-  [
-    "DAAD EPOS Scholarships",
-    "Master",
-    "Policy Economics Science Engineering All",
-    "Europe",
-    "https://www.daad.de/en/studying-in-germany/scholarships/",
-    "Unverified",
-    "Eligible development-related courses, work experience and country rules vary by programme."
-  ],
-  [
-    "Government of Ireland International Education Scholarships",
-    "Master",
-    "Law Policy Relations Economics Science All",
-    "Europe",
-    "https://hea.ie/policy/internationalisation/goi-ies/",
-    "Partial",
-    "The award typically provides a stipend and a full fee waiver from the host institution for one year; check current terms."
-  ],
-  [
-    "Irish Research Council Postgraduate Scholarship",
-    "PhD",
-    "Law Policy Relations Economics Science All",
-    "Europe",
-    "https://research.ie/funding/",
-    "Unverified",
-    "Funding amounts, eligible disciplines and award duration depend on the current postgraduate call."
-  ],
-  [
-    "Doha Institute Scholarships",
-    "Master",
-    "Law Policy Relations Economics All",
-    "Asia",
-    "https://www.dohainstitute.edu.qa/",
-    "Unverified",
-    "Tamim and Sanad schemes have different merit/need criteria and packages; check current policy."
-  ],
-  [
-    "NUS Research Scholarship",
-    "PhD",
-    "Science Engineering Economics All",
-    "Asia",
-    "https://nusgs.nus.edu.sg/scholarships/",
-    "Unverified",
-    "Stipend and tuition arrangements depend on faculty, nationality and current university rules."
-  ],
-  [
-    "University of Melbourne Graduate Research Scholarships",
-    "PhD",
-    "Law Policy Relations Economics Science Engineering Health All",
-    "Global",
-    "https://scholarships.unimelb.edu.au/",
-    "Unverified",
-    "Research awards may include fee offsets and living stipends; award type and eligibility vary."
-  ],
-  [
-    "Monash Graduate Scholarship",
-    "PhD",
-    "Law Policy Relations Economics Science Engineering Health All",
-    "Global",
-    "https://www.monash.edu/graduate-research/study/scholarships",
-    "Unverified",
-    "Stipend awards and tuition scholarships may be separate; check the specific offer."
-  ],
-  [
-    "Schwarzman Scholars",
-    "Master",
-    "Law Policy Relations Economics All",
-    "Asia",
-    "https://www.schwarzmanscholars.org/",
-    "Full",
-    "The programme describes a comprehensive award package for selected scholars; confirm current inclusions."
-  ],
-  [
-    "Yenching Academy Scholarship",
-    "Master",
-    "Law Policy Relations Economics All",
-    "Asia",
-    "https://yenchingacademy.pku.edu.cn/",
-    "Unverified",
-    "Scholarship benefits and eligible costs should be confirmed in the current admissions information."
-  ],
-  [
-    "McCall MacBain Scholarships",
-    "Master",
-    "Law Policy Relations Economics All",
-    "America",
-    "https://mccallmacbainscholars.org/",
-    "Full",
-    "The major award provides tuition and living support for eligible McGill master's programmes; other award categories differ."
-  ],
-  [
-    "Rotary Peace Fellowship",
-    "Master",
-    "Law Policy Relations All",
-    "Global",
-    "https://www.rotary.org/en/our-programs/peace-fellowships",
-    "Full",
-    "The fellowship covers specified programme costs and living/travel support for selected fellows; eligibility is specialised."
-  ],
-  [
-    "Pierre Elliott Trudeau Foundation Scholarships",
-    "PhD",
-    "Law Policy Relations Economics All",
-    "America",
-    "https://www.trudeaufoundation.ca/",
-    "Unverified",
-    "Award value, duration and eligibility are set by the current doctoral scholarship competition."
-  ],
-  [
-    "University of Cambridge Postgraduate Funding",
-    "Master",
-    "Law Policy Relations Economics Science Engineering Health All",
-    "Europe",
-    "https://www.postgraduate.study.cam.ac.uk/finance",
-    "Unverified",
-    "Funding is provided through multiple awards and colleges; eligibility and full-cost coverage vary by scheme."
-  ],
-  [
-    "Cambridge International Scholarship",
-    "PhD",
-    "Law Policy Relations Economics Science Engineering Health All",
-    "Europe",
-    "https://www.cambridgetrust.org/",
-    "Unverified",
-    "Competitive doctoral funding may cover fees and maintenance; check the current Cambridge Trust award conditions."
-  ],
-  [
-    "Imperial President's PhD Scholarships",
-    "PhD",
-    "Science Engineering Economics Health All",
-    "Europe",
-    "https://www.imperial.ac.uk/study/fees-and-funding/scholarships-search/",
-    "Unverified",
-    "The award has historically included tuition and a stipend for eligible doctoral students; confirm current terms and availability."
-  ],
-  [
-    "UCL Graduate Research Scholarships",
-    "PhD",
-    "Law Policy Relations Economics Science Engineering Health All",
-    "Europe",
-    "https://www.ucl.ac.uk/scholarships/",
-    "Unverified",
-    "UCL offers several doctoral funding routes; coverage, nationality rules and deadlines vary by award."
-  ],
-  [
-    "University of Edinburgh Postgraduate Scholarships",
-    "Master",
-    "Law Policy Relations Economics Science Engineering Health All",
-    "Europe",
-    "https://www.ed.ac.uk/student-funding/postgraduate",
-    "Unverified",
-    "A range of subject-specific and international awards is available; many are partial rather than full funding."
-  ],
-  [
-    "Warwick Chancellor's International Scholarships",
-    "PhD",
-    "Law Policy Relations Economics Science Engineering Health All",
-    "Europe",
-    "https://warwick.ac.uk/services/dc/schols_fund/",
-    "Unverified",
-    "Doctoral awards may include tuition and stipend; check the current competition and eligible departments."
-  ],
-  [
-    "University of Bristol Think Big Scholarships",
-    "Master",
-    "Law Policy Relations Economics Science Engineering Health All",
-    "Europe",
-    "https://www.bristol.ac.uk/fees-funding/awards/think-big/",
-    "Partial",
-    "Tuition-fee awards are offered at different values; they do not necessarily cover living expenses."
-  ],
-  [
-    "Lund University Global Scholarship",
-    "Master",
-    "Law Policy Relations Economics Science Engineering Health All",
-    "Europe",
-    "https://www.lunduniversity.lu.se/",
-    "Partial",
-    "Primarily a tuition-fee scholarship; living costs are generally not covered by the award."
-  ],
-  [
-    "KTH Scholarship",
-    "Master",
-    "Science Engineering Economics All",
-    "Europe",
-    "https://www.kth.se/en/studies/master/scholarships",
-    "Partial",
-    "Typically covers tuition fees for the programme; living costs are not generally included."
-  ],
-  [
-    "University of Auckland Doctoral Scholarship",
-    "PhD",
-    "Law Policy Relations Economics Science Engineering Health All",
-    "Global",
-    "https://www.auckland.ac.nz/en/study/scholarships-and-awards.html",
-    "Unverified",
-    "Doctoral scholarships may include a stipend and tuition; eligibility and amounts depend on current regulations."
-  ],
-  [
-    "University of Otago Doctoral Scholarships",
-    "PhD",
-    "Law Policy Relations Economics Science Engineering Health All",
-    "Global",
-    "https://www.otago.ac.nz/study/scholarships",
-    "Unverified",
-    "Doctoral awards may include a stipend and domestic tuition fees; international fee treatment must be checked."
-  ],
-  [
-    "Australian National University Research Scholarships",
-    "PhD",
-    "Law Policy Relations Economics Science Engineering Health All",
-    "Global",
-    "https://www.anu.edu.au/study/scholarships",
-    "Unverified",
-    "Research awards may include a stipend and fee support; confirm the specific international applicant scheme."
-  ],
-  [
-    "University of Queensland Research Training Program Scholarships",
-    "PhD",
-    "Law Policy Relations Economics Science Engineering Health All",
-    "Global",
-    "https://scholarships.uq.edu.au/",
-    "Unverified",
-    "RTP and university awards may provide stipend and tuition support; current eligibility and package vary."
-  ],
-  [
-    "University of British Columbia Four Year Doctoral Fellowship",
-    "PhD",
-    "Law Policy Relations Economics Science Engineering Health All",
-    "America",
-    "https://www.grad.ubc.ca/awards/four-year-doctoral-fellowship-4yf",
-    "Unverified",
-    "Doctoral funding packages may include stipend and tuition support; check current department and eligibility rules."
-  ],
-  [
-    "University of Toronto Ontario Trillium Scholarship",
-    "PhD",
-    "Law Policy Relations Economics Science Engineering Health All",
-    "America",
-    "https://www.sgs.utoronto.ca/awards/ontario-trillium-scholarship/",
-    "Unverified",
-    "Award availability and international eligibility depend on current provincial and university nomination rules."
-  ],
-  [
-    "Vanier Canada Graduate Scholarships",
-    "PhD",
-    "Law Policy Relations Economics Science Engineering Health All",
-    "America",
-    "https://vanier.gc.ca/",
-    "Unverified",
-    "The Vanier programme has undergone policy changes; check the official site for current status and successor funding routes."
-  ],
-  [
-    "University of Waterloo International Master's and Doctoral Awards",
-    "Master",
-    "Law Policy Relations Economics Science Engineering Health All",
-    "America",
-    "https://uwaterloo.ca/graduate-studies-postdoctoral-affairs/awards",
-    "Unverified",
-    "Funding varies by faculty and award; do not assume full tuition and living costs are covered."
-  ],
-  [
-    "Marie Skłodowska-Curie Doctoral Networks",
-    "PhD",
-    "Law Policy Relations Economics Science Engineering Health All",
-    "Europe",
-    "https://marie-sklodowska-curie-actions.ec.europa.eu/actions/doctoral-networks",
-    "Unverified",
-    "Funded doctoral positions are advertised by individual projects; employment terms and eligibility differ."
-  ],
-  [
-    "EIT Digital Master School Scholarships",
-    "Master",
-    "Science Engineering Economics All",
-    "Europe",
-    "https://www.eitdigital.eu/",
-    "Unverified",
-    "Scholarship amounts and tuition arrangements depend on the programme and selected entry year."
-  ],
-  [
-    "EIT InnoEnergy Master School Scholarships",
-    "Master",
-    "Engineering Science Economics All",
-    "Europe",
-    "https://www.innoenergy.com/",
-    "Unverified",
-    "Scholarships and fee reductions vary by programme, partner university and applicant profile."
-  ],
-  [
-    "Aga Khan Foundation International Scholarship Programme",
-    "Master",
-    "Law Policy Relations Economics Science Health All",
-    "Global",
-    "https://www.akdn.org/our-agencies/aga-khan-foundation/international-scholarship-programme",
-    "Partial",
-    "The programme generally combines grant and loan components and is not a universal full scholarship."
-  ],
-  [
-    "Rotary Global Grant Scholarships",
-    "Master",
-    "Law Policy Relations Economics Health All",
-    "Global",
-    "https://www.rotary.org/en/our-programs/grants",
-    "Unverified",
-    "Global grants support eligible graduate-level study linked to Rotary focus areas; local sponsor and eligibility rules apply."
-  ],
-  [
-    "Joint Japan/World Bank Graduate Scholarship Program",
-    "Master",
-    "Law Policy Relations Economics All",
-    "Global",
-    "https://www.worldbank.org/en/programs/scholarships",
-    "Unverified",
-    "Applicant must meet programme, country, work-experience and admission requirements in the current call."
-  ],
-  [
-    "Holland Scholarship / NL Scholarship",
-    "Master",
-    "Law Policy Relations Economics Science Engineering All",
-    "Europe",
-    "https://www.studyinnl.org/finances/nl-scholarship",
-    "Partial",
-    "Usually a one-time contribution toward study costs, not full tuition and living-cost funding."
-  ],
-  [
-    "University of Geneva Excellence Master Fellowships",
-    "Master",
-    "Law Policy Relations Economics Science Engineering Health All",
-    "Europe",
-    "https://www.unige.ch/excellence-master-fellowships/",
-    "Unverified",
-    "Competitive faculty-based excellence fellowships; current programme availability, eligible courses and award value must be checked in the official call."
-  ],
-  [
-    "University of Lausanne Master’s Grants",
-    "Master",
-    "Law Policy Relations Economics Science Engineering Health All",
-    "Europe",
-    "https://www.unil.ch/central/en/home/menuinst/etudier/aides-financieres/bourses-de-mobilite.html",
-    "Unverified",
-    "Check the current official university funding pages for the applicable master's grant scheme and eligibility."
-  ],
-  [
-    "Université Paris-Saclay International Master’s Scholarships",
-    "Master",
-    "Law Policy Relations Economics Science Engineering Health All",
-    "Europe",
-    "https://www.universite-paris-saclay.fr/en/admission/scholarships-and-financial-aid",
-    "Unverified",
-    "Scholarship calls and eligible master's programmes vary by academic year; confirm the current call."
-  ],
-  [
-    "ENS de Lyon Ampère Excellence Scholarships",
-    "Master",
-    "Law Policy Relations Economics Science Engineering Health All",
-    "Europe",
-    "https://www.ens-lyon.fr/en/studies/financial-support/ampere-scholarships",
-    "Unverified",
-    "Annual excellence scholarship for selected master's programmes; check eligible disciplines and current nationality rules."
-  ],
-  [
-    "Sciences Po Émile Boutmy Scholarship",
-    "Master",
-    "Law Policy Relations Economics All",
-    "Europe",
-    "https://www.sciencespo.fr/students/en/finances/financial-support/emile-boutmy-scholarship/",
-    "Unverified",
-    "Need-based/excellence support for eligible non-EU applicants; verify current award rules and programme coverage."
-  ],
-  [
-    "Maastricht University NL-High Potential Scholarship",
-    "Master",
-    "Law Policy Relations Economics Science Engineering Health All",
-    "Europe",
-    "https://www.maastrichtuniversity.nl/support/your-studies-begin/financial-support/scholarships",
-    "Unverified",
-    "Full scholarship scheme may be offered for selected master's programmes; confirm current call and country list."
-  ],
-  [
-    "Radboud Scholarship Programme",
-    "Master",
-    "Law Policy Relations Economics Science Engineering Health All",
-    "Europe",
-    "https://www.ru.nl/en/education/scholarships/radboud-scholarship-programme",
-    "Unverified",
-    "Tuition reduction and possible additional support; not necessarily full living-cost funding. Check current call."
-  ],
-  [
-    "Leiden University Excellence Scholarship (LExS)",
-    "Master",
-    "Law Policy Relations Economics Science Engineering Health All",
-    "Europe",
-    "https://www.universiteitleiden.nl/en/scholarships/lexs",
-    "Unverified",
-    "Partial tuition award for selected master's applicants; check current programme and nationality conditions."
-  ],
-  [
-    "Eric Bleumink Fund Scholarship",
-    "Master",
-    "Law Policy Relations Economics Science Engineering Health All",
-    "Europe",
-    "https://www.rug.nl/education/scholarships/eric-bleumink-fund/",
-    "Unverified",
-    "Highly selective funding for eligible master's applicants; nominations and country requirements apply."
-  ],
-  [
-    "University of Twente Scholarship",
-    "Master",
-    "Law Policy Relations Economics Science Engineering Health All",
-    "Europe",
-    "https://www.utwente.nl/en/education/scholarship-finder/university-of-twente-scholarship/",
-    "Unverified",
-    "Merit-based scholarship for selected master's programmes; award amount and eligibility vary."
-  ],
-  [
-    "A*STAR Graduate Scholarship",
-    "PhD",
-    "Science Engineering Health All",
-    "Asia",
-    "https://www.a-star.edu.sg/Scholarships/for-graduate-studies",
-    "Unverified",
-    "Research scholarship schemes and eligible disciplines vary; check citizenship, bond and current application requirements."
-  ],
-  [
-    "Nanyang President’s Graduate Scholarship",
-    "PhD",
-    "Science Engineering Economics All",
-    "Asia",
-    "https://www.ntu.edu.sg/admissions/graduate/scholarships/scholarships",
-    "Unverified",
-    "Competitive research funding for outstanding PhD candidates; verify current international eligibility and benefits."
-  ],
-  [
-    "HKUST Red Bird PhD Scholarship",
-    "PhD",
-    "Science Engineering Economics All",
-    "Asia",
-    "https://fytgs.hkust.edu.hk/scholarships/",
-    "Unverified",
-    "Award availability and selection criteria are set by HKUST for each admission cycle; confirm current details."
-  ],
-  [
-    "KAIST International Student Scholarship",
-    "PhD",
-    "Science Engineering All",
-    "Asia",
-    "https://admission.kaist.ac.kr/intl-graduate/financial-support/",
-    "Unverified",
-    "Graduate tuition and stipend support may be available to international students; confirm exact award and conditions."
-  ],
-  [
-    "University of Science and Technology (UST) Korea Scholarship",
-    "PhD",
-    "Science Engineering Health All",
-    "Asia",
-    "https://admission.ust.ac.kr/eng/",
-    "Unverified",
-    "Research-based graduate funding varies by institute, lab and admission cycle; check official admissions notice."
-  ],
-  [
-    "ANSO Scholarship for Young Talents",
-    "PhD",
-    "Science Engineering Health All",
-    "Asia",
-    "https://www.anso.org.cn/programmes/talent/programme/",
-    "Unverified",
-    "Supports eligible master's and doctoral study at participating Chinese institutions; verify current call and country rules."
-  ],
-  [
-    "CAS-TWAS President’s Fellowship Programme",
-    "PhD",
-    "Science Engineering Health All",
-    "Asia",
-    "https://twas.org/opportunity/cas-twas-president-fellowship-programme",
-    "Unverified",
-    "Doctoral fellowship for eligible developing-country scholars; current country list, fields and host rules apply."
-  ],
-  [
-    "Qatar University Graduate Scholarships",
-    "PhD",
-    "Law Policy Relations Economics Science Engineering Health All",
-    "Asia",
-    "https://www.qu.edu.qa/en-us/students/admission/scholarships/Pages/default.aspx",
-    "Unverified",
-    "Graduate funding types and eligibility differ by programme and intake; verify doctoral availability and current terms."
-  ],
-  [
-  "Uppsala University Global Scholarship",
-  "Master",
-  "Law Policy Relations Economics Science Engineering Health All",
-  "Europe",
-  "https://www.uu.se/en/study/masters-studies/scholarships",
-  "Unverified",
-  "University scholarship information page; current award coverage, programme restrictions and nationality eligibility must be checked in the current official call."
-],
-  [
-  "Chalmers IPOET Scholarship",
-  "Master",
-  "Science Engineering Technology All",
-  "Europe",
-  "https://www.chalmers.se/en/education/your-studies/fees-finance/scholarships/",
-  "Unverified",
-  "Tuition scholarship information; do not assume living costs are covered. Check current eligibility and award terms."
-],
-  [
-  "University of Gothenburg Axel Adler Scholarship",
-  "Master",
-  "Law Policy Relations Economics Science All",
-  "Europe",
-  "https://www.gu.se/en/study-in-gothenburg/scholarships",
-  "Unverified",
-  "University scholarship information page; current coverage and eligible programmes/nationalities require confirmation."
-],
-  [
-  "University of Helsinki Scholarship Programme",
-  "Master",
-  "Law Policy Relations Economics Science Engineering Health All",
-  "Europe",
-  "https://www.helsinki.fi/en/admissions-and-education/apply-bachelors-and-masters-programmes/scholarships-and-tuition-fees",
-  "Unverified",
-  "Scholarship and tuition-fee information; coverage and availability vary by programme and intake."
-],
-  [
-  "Aalto University Scholarship",
-  "Master",
-  "Economics Science Engineering Technology All",
-  "Europe",
-  "https://www.aalto.fi/en/admission-services/scholarships-and-tuition-fees",
-  "Unverified",
-  "University scholarship information; check whether the award is a tuition waiver or includes living support."
-],
-  [
-  "Tampere University Scholarships",
-  "Master",
-  "Law Policy Relations Economics Science Engineering Health All",
-  "Europe",
-  "https://www.tuni.fi/en/study-with-us/scholarships-and-tuition-fees",
-  "Unverified",
-  "University scholarship information page; current scholarship rules and coverage must be checked for the chosen programme."
-],
-  [
-  "University of Oulu Scholarships",
-  "Master",
-  "Science Engineering Technology Health All",
-  "Europe",
-  "https://www.oulu.fi/en/apply/scholarships",
-  "Unverified",
-  "Scholarship information page; verify current tuition support, any living allowance and nationality conditions."
-],
-  [
-  "University of Turku Scholarships",
-  "Master",
-  "Law Policy Relations Economics Science Engineering Health All",
-  "Europe",
-  "https://www.utu.fi/en/study-at-utu/scholarships-and-tuition-fees",
-  "Unverified",
-  "University scholarship information page; award coverage and current eligibility vary by intake."
-],
-  [
-  "University of Eastern Finland Scholarships",
-  "Master",
-  "Law Policy Relations Economics Science Engineering Health All",
-  "Europe",
-  "https://www.uef.fi/en/degree-programmes/tuition-fees-and-scholarships",
-  "Unverified",
-  "University scholarship information; check current programme-specific conditions and whether living costs are included."
-],
-  [
-  "Aarhus University Scholarships",
-  "Master",
-  "Law Policy Relations Economics Science Engineering Health All",
-  "Europe",
-  "https://international.au.dk/education/admissions/scholarships",
-  "Unverified",
-  "Scholarship information for international applicants; current coverage and eligibility must be confirmed."
-],
-  [
-  "University of Copenhagen Danish Government Scholarships",
-  "Master",
-  "Law Policy Relations Economics Science Engineering Health All",
-  "Europe",
-  "https://studies.ku.dk/masters/tuition-fees-and-scholarships/",
-  "Unverified",
-  "Danish Government scholarship information; check current country, programme and award conditions."
-],
-  [
-  "University of Southern Denmark Danish Government Scholarship",
-  "Master",
-  "Law Policy Relations Economics Science Engineering Health All",
-  "Europe",
-  "https://www.sdu.dk/en/uddannelse/fees_and_funding/scholarships",
-  "Unverified",
-  "University scholarship information page; current tuition and possible living-support coverage must be checked."
-],
-  [
-  "International Talents @Unibo",
-  "Master",
-  "Law Policy Relations Economics Science Engineering Health All",
-  "Europe",
-  "https://www.unibo.it/en/study/study-grants-and-subsidies",
-  "Unverified",
-  "University of Bologna funding information; check the current call, eligible degree programmes and award amount."
-],
-  [
-  "University of Padua International Excellence Scholarship",
-  "Master",
-  "Law Policy Relations Economics Science Engineering Health All",
-  "Europe",
-  "https://www.unipd.it/en/scholarships",
-  "Unverified",
-  "University scholarship information; verify current award coverage, programme eligibility and application deadlines."
-],
-  [
-  "University of Milan Excellence Scholarships",
-  "Master",
-  "Law Policy Relations Economics Science Engineering Health All",
-  "Europe",
-  "https://www.unimi.it/en/study/financial-support",
-  "Unverified",
-  "University funding information page; check current call details and whether support covers tuition only or additional costs."
-],
-  [
-  "University of Trento Scholarships for International Students",
-  "Master",
-  "Law Policy Relations Economics Science Engineering Health All",
-  "Europe",
-  "https://www.unitn.it/en",
-  "Unverified",
-  "University international admissions and funding information; current scholarship conditions require confirmation."
-],
-  [
-  "University of Pavia Scholarships for International Students",
-  "Master",
-  "Law Policy Relations Economics Science Engineering Health All",
-  "Europe",
-  "https://www.unipv.eu/",
-  "Unverified",
-  "University website; locate the current official scholarship call and verify award coverage and eligibility."
-],
-  [
-  "Macquarie University Research Scholarships",
-  "PhD",
-  "Law Policy Relations Economics Science Engineering Health All",
-  "Oceania",
-  "https://www.mq.edu.au/research/phd-and-research-degrees/scholarships",
-  "Unverified",
-  "Research scholarship information page; verify current stipend, tuition coverage, project restrictions and international eligibility."
-],
-  [
-  "Flinders International Research Scholarships",
-  "PhD",
-  "Law Policy Relations Economics Science Engineering Health All",
-  "Oceania",
-  "https://www.flinders.edu.au/study/international/scholarships",
-  "Unverified",
-  "International research scholarship information; check current award coverage, research-degree eligibility and application round."
-],
-  [
-  "University of Canterbury International Scholarships",
-  "Master",
-  "Law Policy Relations Economics Science Engineering Health All",
-  "Oceania",
-  "https://www.canterbury.ac.nz/study/fees-and-funding/scholarships/",
-  "Unverified",
-  "University scholarship directory; confirm the current named award, programme level, coverage and international eligibility before applying."
-]
+["Erasmus Mundus Joint Masters","Master","Law Policy Relations Economics Science All","Europe","https://erasmus-plus.ec.europa.eu/","Full","Scholarship award may cover participation costs and provide support for travel, installation and living costs; exact terms depend on the selected consortium."],
+["Chevening Scholarships","Master","Law Policy Relations Economics All","Europe","https://www.chevening.org/","Full","Typically covers approved tuition, a living stipend and specified travel costs, subject to the award terms."],
+["DAAD Scholarships","Master","Law Policy Relations Economics Science Engineering Health All","Europe","https://www.daad.de/en/","Unverified","Funding differs substantially by DAAD scheme and course."],
+["MEXT Scholarship","Master","Law Policy Relations Economics Science Engineering Health All","Asia","https://www.studyinjapan.go.jp/en/","Unverified","The MEXT award package is defined by the specific scholarship category and annual guidelines."],
+["Global Korea Scholarship (GKS)","Master","Law Policy Relations Economics Science Engineering Health All","Asia","https://www.studyinkorea.go.kr/","Unverified","Check the current GKS guidelines for tuition, stipend, airfare and language-training provisions."],
+["Türkiye Scholarships","Master","Law Policy Relations Economics Science Engineering Health All","Asia","https://www.turkiyeburslari.gov.tr/","Unverified","Check the current call for tuition, accommodation, stipend, health insurance and travel provisions."],
+["Stipendium Hungaricum","Master","Law Policy Relations Economics Science Engineering Health All","Europe","https://stipendiumhungaricum.hu/","Partial","Tuition waiver and other allowances may be provided; the stipend and accommodation contribution may not cover all living costs."],
+["Swiss Government Excellence Scholarships","PhD","Science Engineering Economics All","Europe","https://www.sbfi.admin.ch/","Unverified","Award type and eligible disciplines depend on the country-specific call."],
+["Oxford Clarendon Fund","Master","Law Policy Relations Economics Science Engineering Health All","Europe","https://www.ox.ac.uk/clarendon","Full","Clarendon awards cover course fees and provide a living-cost grant for eligible award holders."],
+["Gates Cambridge Scholarship","PhD","Law Policy Relations Economics Science Engineering Health All","Europe","https://www.gatescambridge.org/","Full","Full-cost scholarship for eligible scholars, subject to programme rules and additional discretionary funding."],
+["Australia Awards Scholarships","Master","Law Policy Relations Economics All","Global","https://www.dfat.gov.au/people-to-people/australia-awards","Unverified","Eligibility and benefits depend on participating country and the current country profile."],
+["Australia Research Training Program","PhD","Science Engineering Economics All","Global","https://www.education.gov.au/research-block-grants","Unverified","University-administered awards may include tuition offset, stipend and/or allowances; packages vary."],
+["Manaaki New Zealand Scholarships","Master","Law Policy Relations Economics Science All","Global","https://www.nzscholarships.govt.nz/","Unverified","Eligible countries, levels and benefits are set in the current country-specific scholarship information."],
+["Joint Japan World Bank Scholarship","Master","Law Policy Relations Economics All","Global","https://www.worldbank.org/en/programs/scholarships","Unverified","Eligible programmes, countries, work-experience rules and benefits are defined by the current call."],
+["Asian Development Bank Japan Scholarship","Master","Policy Economics Engineering All","Asia","https://www.adb.org/work-with-us/careers/japan-scholarship-program","Unverified","Eligibility is restricted to eligible ADB developing member-country nationals and participating institutions; check current rules."],
+["Islamic Development Bank Scholarship","Master","Science Engineering Health Economics All","Global","https://www.isdb.org/scholarships","Unverified","IsDB offers different schemes with distinct eligible countries, fields and funding conditions."],
+["IsDB Merit Scholarship for High Technology","PhD","Science Engineering All","Global","https://www.isdb.org/scholarships","Unverified","Check the current programme notice for eligible countries, research areas and benefits."],
+["Chinese Government Scholarship","Master","Law Policy Relations Economics Science Engineering Health All","Asia","https://www.campuschina.org/","Unverified","Coverage depends on scholarship type, host institution and application route."],
+["TaiwanICDF Scholarship","Master","Policy Economics Science Engineering Health All","Asia","https://www.icdf.org.tw/","Unverified","Eligible countries and programmes are limited by the annual list; check the official call."],
+["Singapore International Graduate Award","PhD","Science Engineering All","Asia","https://www.a-star.edu.sg/Scholarships/for-graduate-studies/singapore-international-graduate-award-singa","Unverified","Check current award terms, eligible research areas and participating institutions."],
+["Hong Kong PhD Fellowship Scheme","PhD","Law Policy Relations Economics Science Engineering All","Asia","https://cerg1.ugc.edu.hk/hkpfs/","Unverified","Provides a fellowship stipend and conference/research travel allowance; verify current amounts and duration."],
+["Brunei Darussalam Government Scholarship","Master","Law Policy Relations Economics Science Engineering Health All","Asia","https://www.mfa.gov.bn/","Unverified","Current eligible countries, institutions and benefits must be checked in the annual announcement."],
+["KAUST Fellowship","PhD","Science Engineering All","Asia","https://admissions.kaust.edu.sa/","Unverified","KAUST describes a fellowship package; confirm admission, degree level and current package details."],
+["MBZUAI Graduate Scholarship","Master","Science Engineering All","Asia","https://mbzuai.ac.ae/","Unverified","Scholarship eligibility and package depend on programme, admission and current university policy."],
+["Khalifa University Graduate Scholarship","PhD","Science Engineering Health All","Asia","https://www.ku.ac.ae/","Unverified","Graduate scholarship tiers and benefits vary by degree, applicant and university policy."],
+["Fulbright Foreign Student Program","Master","Law Policy Relations Economics Science All","America","https://foreign.fulbrightonline.org/","Unverified","Country-specific commissions set eligibility, fields, benefits and application dates."],
+["Knight-Hennessy Scholars","Master","Law Policy Relations Economics Science Engineering Health All","America","https://knight-hennessy.stanford.edu/","Full","Scholarship support can include tuition and living/academic expenses for eligible Stanford graduate students, subject to award rules."],
+["AAUW International Fellowships","Master","Law Policy Relations Economics Science Engineering All","America","https://www.aauw.org/resources/programs/fellowships-grants/current-opportunities/international/","Partial","A fellowship stipend is awarded; it should not automatically be treated as full tuition and living-cost coverage."],
+["P.E.O. International Peace Scholarship","Master","Law Policy Relations Economics Science All","America","https://www.peointernational.org/","Partial","Provides limited financial assistance; it is not intended to cover all academic or personal expenses."],
+["Mastercard Foundation Scholars Program","Master","Law Policy Relations Economics Science Engineering Health All","Global","https://mastercardfdn.org/","Unverified","Partner universities administer awards; eligibility and coverage vary by partner and programme."],
+["Commonwealth Master's Scholarships","Master","Law Policy Relations Economics Science All","Europe","https://cscuk.fcdo.gov.uk/scholarships/","Unverified","Eligibility is limited to eligible Commonwealth countries; check current scheme and country list."],
+["Commonwealth PhD Scholarships","PhD","Law Policy Relations Economics Science All","Europe","https://cscuk.fcdo.gov.uk/scholarships/","Unverified","Eligibility is limited to eligible Commonwealth countries; check current scheme and country list."],
+["Rhodes Scholarship","Master","Law Policy Relations Economics Science All","Europe","https://www.rhodeshouse.ox.ac.uk/","Unverified","Country/constituency routes, age and academic requirements vary; check the relevant Rhodes constituency."],
+["Weidenfeld-Hoffmann Scholarships","Master","Law Policy Relations Economics All","Europe","https://www.ox.ac.uk/admissions/graduate/fees-and-funding/oxford-funding","Unverified","Eligible courses and countries, and the scholarship package, are defined by the current Oxford scheme rules."],
+["Eiffel Excellence Scholarship","Master","Law Policy Relations Economics Science Engineering All","Europe","https://www.campusfrance.org/en/eiffel-scholarship-program-of-excellence","Unverified","Candidates are nominated by French institutions; benefits and eligible fields follow the current call."],
+["Swedish Institute Scholarships","Master","Law Policy Relations Economics All","Europe","https://si.se/en/apply/scholarships/","Unverified","Eligible countries, work/leadership criteria and coverage are set by the annual call."],
+["Italian Government MAECI Scholarships","Master","Law Policy Relations Economics Science All","Europe","https://studyinitaly.esteri.it/","Unverified","Country eligibility, duration and grant conditions depend on the annual call."],
+["Invest Your Talent in Italy","Master","Economics Engineering Policy All","Europe","https://investyourtalentapplication.esteri.it/","Unverified","Eligible countries, courses and benefits depend on the current programme call."],
+["Romanian Government Scholarship","Master","Law Policy Relations Economics Science All","Europe","https://scholarships.studyinromania.gov.ro/","Unverified","Eligibility, language and field restrictions are set by the annual call."],
+["VLIR-UOS ICP Connect Scholarships","Master","Policy Economics Science Health All","Europe","https://www.vliruos.be/","Unverified","Eligible countries and programmes are restricted; verify the current ICP Connect list."],
+["ARES Scholarships","Master","Law Policy Relations Economics Health All","Europe","https://www.ares-ac.be/en/","Unverified","Eligible countries, courses and scholarship conditions depend on the annual call."],
+["ETH Excellence Scholarship","Master","Science Engineering Economics All","Europe","https://ethz.ch/en/studies/financial/scholarships/excellence-scholarship-programme.html","Partial","The excellence award provides a grant and tuition-fee waiver under the current scheme; confirm whether it covers all living costs."],
+["EPFL Excellence Fellowships","Master","Science Engineering All","Europe","https://www.epfl.ch/education/studies/en/financing-study/grants/","Partial","Fellowship support is limited and may not cover all living and study costs."],
+["Heinrich Böll Foundation Scholarships","Master","Law Policy Relations Economics Science All","Europe","https://www.boell.de/en/scholarships","Unverified","Eligibility, residence requirements and stipend rules depend on the applicant category and current call."],
+["Friedrich Ebert Foundation Scholarship","Master","Law Policy Relations Economics All","Europe","https://www.fes.de/studienfoerderung","Unverified","Nationality, residence, academic and social-engagement requirements should be checked in the current rules."],
+["Konrad Adenauer Stiftung Scholarships","Master","Law Policy Relations Economics All","Europe","https://www.kas.de/en/web/begabtenfoerderung-und-kultur","Unverified","Programme requirements and country/residence conditions vary by scholarship route."],
+["Rosa Luxemburg Foundation Scholarships","Master","Law Policy Relations Economics Science All","Europe","https://www.rosalux.de/en/foundation/studienwerk","Unverified","Eligibility and funding conditions depend on the applicant category and current call."],
+["DAAD Helmut Schmidt Programme","Master","Law Policy Relations Economics All","Europe","https://www.daad.de/en/studying-in-germany/scholarships/","Unverified","Programme-specific eligibility, eligible courses and benefits must be checked in the current call."],
+["DAAD EPOS Scholarships","Master","Policy Economics Science Engineering All","Europe","https://www.daad.de/en/studying-in-germany/scholarships/","Unverified","Eligible development-related courses, work experience and country rules vary by programme."],
+["Government of Ireland International Education Scholarships","Master","Law Policy Relations Economics Science All","Europe","https://hea.ie/policy/internationalisation/goi-ies/","Partial","The award typically provides a stipend and a full fee waiver from the host institution for one year; check current terms."],
+["Irish Research Council Postgraduate Scholarship","PhD","Law Policy Relations Economics Science All","Europe","https://research.ie/funding/","Unverified","Funding amounts, eligible disciplines and award duration depend on the current postgraduate call."],
+["Doha Institute Scholarships","Master","Law Policy Relations Economics All","Asia","https://www.dohainstitute.edu.qa/","Unverified","Tamim and Sanad schemes have different merit/need criteria and packages; check current policy."],
+["NUS Research Scholarship","PhD","Science Engineering Economics All","Asia","https://nusgs.nus.edu.sg/scholarships/","Unverified","Stipend and tuition arrangements depend on faculty, nationality and current university rules."],
+["University of Melbourne Graduate Research Scholarships","PhD","Law Policy Relations Economics Science Engineering Health All","Global","https://scholarships.unimelb.edu.au/","Unverified","Research awards may include fee offsets and living stipends; award type and eligibility vary."],
+["Monash Graduate Scholarship","PhD","Law Policy Relations Economics Science Engineering Health All","Global","https://www.monash.edu/graduate-research/study/scholarships","Unverified","Stipend awards and tuition scholarships may be separate; check the specific offer."],
+["Schwarzman Scholars","Master","Law Policy Relations Economics All","Asia","https://www.schwarzmanscholars.org/","Full","The programme describes a comprehensive award package for selected scholars; confirm current inclusions."],
+["Yenching Academy Scholarship","Master","Law Policy Relations Economics All","Asia","https://yenchingacademy.pku.edu.cn/","Unverified","Scholarship benefits and eligible costs should be confirmed in the current admissions information."],
+["McCall MacBain Scholarships","Master","Law Policy Relations Economics All","America","https://mccallmacbainscholars.org/","Full","The major award provides tuition and living support for eligible McGill master's programmes; other award categories differ."],
+["Rotary Peace Fellowship","Master","Law Policy Relations All","Global","https://www.rotary.org/en/our-programs/peace-fellowships","Full","The fellowship covers specified programme costs and living/travel support for selected fellows; eligibility is specialised."],
+["Pierre Elliott Trudeau Foundation Scholarships","PhD","Law Policy Relations Economics All","America","https://www.trudeaufoundation.ca/","Unverified","Award value, duration and eligibility are set by the current doctoral scholarship competition."],
+["University of Cambridge Postgraduate Funding","Master","Law Policy Relations Economics Science Engineering Health All","Europe","https://www.postgraduate.study.cam.ac.uk/finance","Unverified","Funding is provided through multiple awards and colleges; eligibility and full-cost coverage vary by scheme."],
+["Cambridge International Scholarship","PhD","Law Policy Relations Economics Science Engineering Health All","Europe","https://www.cambridgetrust.org/","Unverified","Competitive doctoral funding may cover fees and maintenance; check the current Cambridge Trust award conditions."],
+["Imperial President's PhD Scholarships","PhD","Science Engineering Economics Health All","Europe","https://www.imperial.ac.uk/study/fees-and-funding/scholarships-search/","Unverified","The award has historically included tuition and a stipend for eligible doctoral students; confirm current terms and availability."],
+["UCL Graduate Research Scholarships","PhD","Law Policy Relations Economics Science Engineering Health All","Europe","https://www.ucl.ac.uk/scholarships/","Unverified","UCL offers several doctoral funding routes; coverage, nationality rules and deadlines vary by award."],
+["University of Edinburgh Postgraduate Scholarships","Master","Law Policy Relations Economics Science Engineering Health All","Europe","https://www.ed.ac.uk/student-funding/postgraduate","Unverified","A range of subject-specific and international awards is available; many are partial rather than full funding."],
+["Warwick Chancellor's International Scholarships","PhD","Law Policy Relations Economics Science Engineering Health All","Europe","https://warwick.ac.uk/services/dc/schols_fund/","Unverified","Doctoral awards may include tuition and stipend; check the current competition and eligible departments."],
+["University of Bristol Think Big Scholarships","Master","Law Policy Relations Economics Science Engineering Health All","Europe","https://www.bristol.ac.uk/fees-funding/awards/think-big/","Partial","Tuition-fee awards are offered at different values; they do not necessarily cover living expenses."],
+["Lund University Global Scholarship","Master","Law Policy Relations Economics Science Engineering Health All","Europe","https://www.lunduniversity.lu.se/","Partial","Primarily a tuition-fee scholarship; living costs are generally not covered by the award."],
+["KTH Scholarship","Master","Science Engineering Economics All","Europe","https://www.kth.se/en/studies/master/scholarships","Partial","Typically covers tuition fees for the programme; living costs are not generally included."],
+["University of Auckland Doctoral Scholarship","PhD","Law Policy Relations Economics Science Engineering Health All","Global","https://www.auckland.ac.nz/en/study/scholarships-and-awards.html","Unverified","Doctoral scholarships may include a stipend and tuition; eligibility and amounts depend on current regulations."],
+["University of Otago Doctoral Scholarships","PhD","Law Policy Relations Economics Science Engineering Health All","Global","https://www.otago.ac.nz/study/scholarships","Unverified","Doctoral awards may include a stipend and domestic tuition fees; international fee treatment must be checked."],
+["Australian National University Research Scholarships","PhD","Law Policy Relations Economics Science Engineering Health All","Global","https://www.anu.edu.au/study/scholarships","Unverified","Research awards may include a stipend and fee support; confirm the specific international applicant scheme."],
+["University of Queensland Research Training Program Scholarships","PhD","Law Policy Relations Economics Science Engineering Health All","Global","https://scholarships.uq.edu.au/","Unverified","RTP and university awards may provide stipend and tuition support; current eligibility and package vary."],
+["University of British Columbia Four Year Doctoral Fellowship","PhD","Law Policy Relations Economics Science Engineering Health All","America","https://www.grad.ubc.ca/awards/four-year-doctoral-fellowship-4yf","Unverified","Doctoral funding packages may include stipend and tuition support; check current department and eligibility rules."],
+["University of Toronto Ontario Trillium Scholarship","PhD","Law Policy Relations Economics Science Engineering Health All","America","https://www.sgs.utoronto.ca/awards/ontario-trillium-scholarship/","Unverified","Award availability and international eligibility depend on current provincial and university nomination rules."],
+["Vanier Canada Graduate Scholarships","PhD","Law Policy Relations Economics Science Engineering Health All","America","https://vanier.gc.ca/","Unverified","The Vanier programme has undergone policy changes; check the official site for current status and successor funding routes."],
+["University of Waterloo International Master's and Doctoral Awards","Master","Law Policy Relations Economics Science Engineering Health All","America","https://uwaterloo.ca/graduate-studies-postdoctoral-affairs/awards","Unverified","Funding varies by faculty and award; do not assume full tuition and living costs are covered."],
+["Erasmus Mundus Joint Doctorates / Doctoral Networks","PhD","Law Policy Relations Economics Science Engineering Health All","Europe","https://marie-sklodowska-curie-actions.ec.europa.eu/actions/doctoral-networks","Unverified","Doctoral network vacancies are project-specific and may include salary and mobility allowances; see each vacancy."],
+["Marie Skłodowska-Curie Doctoral Networks","PhD","Law Policy Relations Economics Science Engineering Health All","Europe","https://marie-sklodowska-curie-actions.ec.europa.eu/actions/doctoral-networks","Unverified","Funded doctoral positions are advertised by individual projects; employment terms and eligibility differ."],
+["EIT Digital Master School Scholarships","Master","Science Engineering Economics All","Europe","https://www.eitdigital.eu/","Unverified","Scholarship amounts and tuition arrangements depend on the programme and selected entry year."],
+["EIT InnoEnergy Master School Scholarships","Master","Engineering Science Economics All","Europe","https://www.innoenergy.com/","Unverified","Scholarships and fee reductions vary by programme, partner university and applicant profile."],
+["Aga Khan Foundation International Scholarship Programme","Master","Law Policy Relations Economics Science Health All","Global","https://www.akdn.org/our-agencies/aga-khan-foundation/international-scholarship-programme","Partial","The programme generally combines grant and loan components and is not a universal full scholarship."],
+["Rotary Global Grant Scholarships","Master","Law Policy Relations Economics Health All","Global","https://www.rotary.org/en/our-programs/grants","Unverified","Global grants support eligible graduate-level study linked to Rotary focus areas; local sponsor and eligibility rules apply."],
+["Joint Japan/World Bank Graduate Scholarship Program","Master","Law Policy Relations Economics All","Global","https://www.worldbank.org/en/programs/scholarships","Unverified","Applicant must meet programme, country, work-experience and admission requirements in the current call."],
+["Holland Scholarship / NL Scholarship","Master","Law Policy Relations Economics Science Engineering All","Europe","https://www.studyinnl.org/finances/nl-scholarship","Partial","Usually a one-time contribution toward study costs, not full tuition and living-cost funding."]
 ];
 
 
@@ -1555,6 +563,59 @@ function matchScholarships(){
   document.getElementById("profileMessage").textContent=pt().eligibility;
 }
 
+// Saved scholarships are stored in this browser/device only.
+const favoriteText={
+ ar:{title:"⭐ المنح المفضلة",save:"♡ أضف للمفضلة",remove:"♥ إزالة من المفضلة",empty:"لم تحفظ أي منحة بعد."},
+ en:{title:"⭐ Saved scholarships",save:"♡ Save",remove:"♥ Remove from saved",empty:"You have not saved any scholarships yet."},
+ fr:{title:"⭐ Bourses enregistrées",save:"♡ Enregistrer",remove:"♥ Retirer des favoris",empty:"Vous n’avez encore enregistré aucune bourse."},
+ es:{title:"⭐ Becas guardadas",save:"♡ Guardar",remove:"♥ Quitar de guardadas",empty:"Todavía no has guardado ninguna beca."},
+ de:{title:"⭐ Gespeicherte Stipendien",save:"♡ Speichern",remove:"♥ Aus Favoriten entfernen",empty:"Du hast noch keine Stipendien gespeichert."},
+ it:{title:"⭐ Borse salvate",save:"♡ Salva",remove:"♥ Rimuovi dai salvati",empty:"Non hai ancora salvato nessuna borsa."},
+ pt:{title:"⭐ Bolsas guardadas",save:"♡ Guardar",remove:"♥ Remover das guardadas",empty:"Você ainda não salvou nenhuma bolsa."},
+ tr:{title:"⭐ Kaydedilen burslar",save:"♡ Kaydet",remove:"♥ Kaydedilenlerden kaldır",empty:"Henüz burs kaydetmediniz."},
+ zh:{title:"⭐ 已收藏的奖学金",save:"♡ 收藏",remove:"♥ 取消收藏",empty:"您还没有收藏任何奖学金。"},
+ ja:{title:"⭐ 保存した奨学金",save:"♡ 保存",remove:"♥ 保存を解除",empty:"奨学金はまだ保存されていません。"},
+ ko:{title:"⭐ 저장한 장학금",save:"♡ 저장",remove:"♥ 저장 취소",empty:"아직 저장한 장학금이 없습니다."},
+ ru:{title:"⭐ Сохранённые стипендии",save:"♡ Сохранить",remove:"♥ Удалить из сохранённых",empty:"Вы ещё не сохранили ни одной стипендии."},
+ hi:{title:"⭐ सहेजी गई छात्रवृत्तियाँ",save:"♡ सहेजें",remove:"♥ हटाएँ",empty:"आपने अभी तक कोई छात्रवृत्ति नहीं सहेजी है।"},
+ ur:{title:"⭐ محفوظ شدہ وظائف",save:"♡ محفوظ کریں",remove:"♥ فہرست سے ہٹائیں",empty:"آپ نے ابھی کوئی وظیفہ محفوظ نہیں کیا۔"},
+ fa:{title:"⭐ بورسیه‌های ذخیره‌شده",save:"♡ ذخیره",remove:"♥ حذف از ذخیره‌ها",empty:"هنوز بورسیه‌ای ذخیره نکرده‌اید."},
+ id:{title:"⭐ Beasiswa tersimpan",save:"♡ Simpan",remove:"♥ Hapus dari tersimpan",empty:"Anda belum menyimpan beasiswa apa pun."},
+ ms:{title:"⭐ Biasiswa disimpan",save:"♡ Simpan",remove:"♥ Buang daripada simpanan",empty:"Anda belum menyimpan sebarang biasiswa."},
+ bn:{title:"⭐ সংরক্ষিত বৃত্তি",save:"♡ সংরক্ষণ",remove:"♥ সরান",empty:"আপনি এখনও কোনো বৃত্তি সংরক্ষণ করেননি।"},
+ nl:{title:"⭐ Opgeslagen beurzen",save:"♡ Opslaan",remove:"♥ Verwijderen",empty:"Je hebt nog geen beurzen opgeslagen."},
+ sw:{title:"⭐ Ufadhili uliohifadhiwa",save:"♡ Hifadhi",remove:"♥ Ondoa",empty:"Bado hujahifadhi ufadhili wowote."}
+};
+function getSavedScholarshipUrls(){
+  try{const value=JSON.parse(localStorage.getItem("scholarshipFinderSaved")||"[]");return Array.isArray(value)?value:[];}
+  catch(error){return [];}
+}
+function isScholarshipSaved(index){return getSavedScholarshipUrls().includes(scholarships[index]?.[4]);}
+function toggleFavorite(index){
+  const scholarship=scholarships[index];if(!scholarship)return;
+  const saved=getSavedScholarshipUrls();
+  const position=saved.indexOf(scholarship[4]);
+  if(position>=0)saved.splice(position,1);else saved.push(scholarship[4]);
+  try{localStorage.setItem("scholarshipFinderSaved",JSON.stringify(saved));}
+  catch(error){alert("تعذر حفظ المفضلة في هذا المتصفح.");}
+  show();
+}
+function renderSavedScholarships(){
+  const lang=document.getElementById("language").value;
+  const t=favoriteText[lang]||favoriteText.en;
+  const title=document.getElementById("saved-title");
+  const output=document.getElementById("saved-results");
+  if(!title||!output)return;
+  title.textContent=t.title;
+  const saved=getSavedScholarshipUrls();
+  const items=saved.map(url=>scholarships.findIndex(s=>s[4]===url)).filter(index=>index>=0);
+  if(!items.length){output.innerHTML='<p class="saved-empty">'+t.empty+'</p>';return;}
+  output.innerHTML=items.map(index=>{
+    const s=scholarships[index];
+    return `<article class="card"><h3>${s[0]}</h3><span class="tag">${s[1]}</span><span class="tag">${s[3]}</span><button type="button" class="favorite-button is-saved" onclick="toggleFavorite(${index})">${t.remove}</button><div class="detail"><p>${s[6]||""}</p><a href="${s[4]}" target="_blank" rel="noopener noreferrer">${ui[lang]?.[18]||ui.en[18]} ↗</a></div></article>`;
+  }).join("");
+}
+
 function changeLanguage(){
  const lang=document.getElementById("language").value, t=ui[lang];
  updateProfileLanguage();
@@ -1590,14 +651,19 @@ function show(){
  document.getElementById("results").innerHTML=list.length?list.map(s=>{
   const fundingLabel=s[5]==="Full"?t[7]:s[5]==="Partial"?t[8]:t[9];
   const regionIndex=["Europe","Asia","America","Global"].indexOf(s[3]);
+  const scholarshipIndex=scholarships.indexOf(s);
+  const fav=favoriteText[lang]||favoriteText.en;
+  const saved=isScholarshipSaved(scholarshipIndex);
   return `<article class="card"><h3>${s[0]}</h3>
   <span class="tag">${s[1]}</span><span class="tag">${t[28+regionIndex]}</span><span class="tag">${fundingLabel}</span>
+  <button type="button" class="favorite-button ${saved?"is-saved":""}" onclick="toggleFavorite(${scholarshipIndex})">${saved?fav.remove:fav.save}</button>
   <div class="detail"><p><strong>${t[12]}:</strong> ${s[6]||t[17]}</p>
-  ${renderAlgeriaEligibility(s[0])}
+  <p><strong>${t[13]}:</strong> ${t[17]}</p>
   <p><strong>${t[14]}:</strong> ${t[16]}</p>
   <p><strong>${t[15]}:</strong> ${t[16]}</p>
   <a href="${s[4]}" target="_blank" rel="noopener noreferrer">${t[18]} ↗</a></div></article>`;
  }).join(""):`<div class="panel">${t[11]}</div>`;
+ renderSavedScholarships();
 }
 
 loadProfile();
