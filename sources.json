@@ -1,9 +1,15 @@
 {
   "sources": [
     {
-      "name": "Erasmus Mundus",
-      "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
-      "country_eligibility": "Check official programme requirements",
+      "name": "Erasmus Mundus Joint Masters",
+      "url": "https://www.eacea.ec.europa.eu/scholarships/erasmus-mundus-catalogue_en",
+      "country_eligibility": "Check Algeria eligibility for each programme",
+      "status": "requires_verification"
+    },
+    {
+      "name": "Erasmus+ Mobility",
+      "url": "https://erasmus-plus.ec.europa.eu/",
+      "country_eligibility": "Check eligibility and institutional agreements for Algerian students",
       "status": "requires_verification"
     },
     {
@@ -14,20 +20,26 @@
     },
     {
       "name": "Chevening",
-      "url": "https://www.chevening.org/scholarships/",
+      "url": "https://www.chevening.org/scholarship/algeria/",
       "country_eligibility": "Check Algeria eligibility and work experience requirements",
       "status": "requires_verification"
     },
     {
       "name": "Türkiye Scholarships",
       "url": "https://www.turkiyeburslari.gov.tr/",
-      "country_eligibility": "Check official eligibility requirements",
+      "country_eligibility": "Check official eligibility and age requirements",
       "status": "requires_verification"
     },
     {
       "name": "MEXT",
       "url": "https://www.studyinjapan.go.jp/en/",
       "country_eligibility": "Check Algerian embassy and official scholarship requirements",
+      "status": "requires_verification"
+    },
+    {
+      "name": "Fulbright Foreign Student Program",
+      "url": "https://foreign.fulbrightonline.org/",
+      "country_eligibility": "Check the U.S. Embassy Algeria announcement and eligibility",
       "status": "requires_verification"
     }
   ]
